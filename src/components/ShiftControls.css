@@ -138,30 +138,53 @@
   color: var(--color-muted);
 }
 
-/* photo preview + button in a row */
-.shift-sheet__photo {
-  display: flex;
-  align-items: center;
+/* #shift hours - opens + closes side by side */
+.shift-sheet__times {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
 
+/* #shift photo - thumbnail + add/replace button, shows once the truck is open */
+.shift-photo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
 /* square thumbnail */
-.shift-sheet__photo img,
-.shift-sheet__photo-empty {
-  width: 72px;
-  height: 72px;
+.shift-photo img,
+.shift-photo__empty {
+  width: 56px;
+  height: 56px;
   border-radius: 10px;
   object-fit: cover;
 }
 
-/* dashed empty box that says optional */
-.shift-sheet__photo-empty {
+/* dashed empty box */
+.shift-photo__empty {
   display: grid;
   place-items: center;
   border: 1px dashed var(--color-border);
-  font-size: 0.75rem;
-  font-weight: 500;
+  font-size: 0.7rem;
   color: var(--color-muted);
+}
+
+/* the add photo button takes the rest of the row */
+.shift-photo__pick {
+  flex: 1;
+  text-align: center;
+}
+
+/* faded while uploading */
+.shift-photo__pick.is-busy {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.shift-photo .shift-controls__error {
+  flex-basis: 100%;
 }
 
 /* open truck + cancel buttons */

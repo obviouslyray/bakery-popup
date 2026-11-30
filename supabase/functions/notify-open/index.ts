@@ -17,6 +17,12 @@ const cors = {
 const reply = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
 
+// #shift hours - "10:30:00" -> "10:30 a.m.", "11:00:00" -> "11 a.m."
+function clock(time: string) {
+  const [h, m] = time.split(':').map(Number)
+  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h < 12 ? 'a.m.' : 'p.m.'}`
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors }) // browser checking first
 
@@ -40,14 +46,15 @@ Deno.serve(async (req) => {
     .update({ notified_at: new Date().toISOString() })
     .eq('is_open', true)
     .is('notified_at', null)
-    .select('spot_name')
+    .select('spot_name, close_time')
   if (shiftError) return reply(500, { error: 'could not read the shift' })
   if (!shifts?.length) return reply(200, { sent: 0, note: 'no open shift, or it was already sent' })
 
   const spot = shifts[0].spot_name
+  const until = clock(shifts[0].close_time ?? '11:00') // #shift hours - close time the owner picked
   const payload = JSON.stringify({
     title: 'Crumb & Go is open',
-    body: spot ? `Find us at ${spot} until 11.` : 'Come find us, we are open until 11.',
+    body: spot ? `Find us at ${spot} until ${until}.` : `Come find us, we are open until ${until}.`,
   })
 
   const { data: subs, error: subError } = await admin.from('push_subscriptions').select('id, subscription')
@@ -55,7 +62,7 @@ Deno.serve(async (req) => {
 
   webpush.setVapidDetails(SITE, PUBLIC_KEY, privateKey)
 
-  // send to everyone at once. ttl = give up after 5 hours (we close at 11 anyway)
+  // send to everyone at once. ttl = phones that are off give up on it after 5 hours
   const results = await Promise.allSettled((subs ?? []).map((row) =>
     webpush.sendNotification(row.subscription, payload, { TTL: 5 * 60 * 60, urgency: 'high' })))
 

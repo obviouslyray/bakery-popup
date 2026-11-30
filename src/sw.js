@@ -27,7 +27,7 @@ self.addEventListener('push', (event) => {
   try { data = event.data ? event.data.json() : {} } catch { /* not json, use the defaults */ }
   const title = data.title || 'Crumb & Go is open'
   event.waitUntil(self.registration.showNotification(title, {
-    body: data.body || 'Come find us, we are open until 11.',
+    body: data.body || 'Come find us, we are open now.',
     icon: new URL('pwa-192x192.png', self.registration.scope).href,
     tag: 'truck-open', // a new one replaces the old one instead of stacking up
   }))

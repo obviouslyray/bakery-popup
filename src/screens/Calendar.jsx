@@ -1,5 +1,5 @@
 // #calendar section - calendar tab
-import { shiftPhotoUrl, useOpenShift } from '../lib/shifts.js'
+import { DEFAULT_CLOSE, formatClock, shiftPhotoUrl, useOpenShift } from '../lib/shifts.js'
 import './Calendar.css'
 
 // #currently card - only shows while the truck is open. owner's photo + where to find us
@@ -13,7 +13,8 @@ function Currently({ shift }) {
       <div className="currently__body">
         {/* spot_name is the "where to find us" the owner typed */}
         <p className="currently__spot">{shift.spot_name || 'Open now'}</p>
-        <p className="currently__hours">Open now until 11 a.m.</p>
+        {/* #shift hours - close time the owner set when opening */}
+        <p className="currently__hours">Open now until {formatClock(shift.close_time || DEFAULT_CLOSE)}</p>
       </div>
     </section>
   )

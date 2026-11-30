@@ -1,18 +1,20 @@
 // #open truck / #close truck - owner controls on the home page
 import { useEffect, useState } from 'react'
-import { closeShift, formatShiftTime, getPhoneLocation, openShift, refreshShift, useOpenShift } from '../lib/shifts.js'
+import {
+  addShiftPhoto, closeShift, DEFAULT_CLOSE, DEFAULT_OPEN, formatClock, formatShiftTime,
+  getPhoneLocation, openShift, refreshShift, shiftPhotoUrl, useOpenShift,
+} from '../lib/shifts.js'
 import './ShiftControls.css'
 
-// #open truck - popup for opening. where to find us is required, location + photo are optional
+// #open truck - popup for opening. where to find us + hours are required, location is optional.
+// the photo gets added after opening (ShiftPhoto below)
 function OpenTruckSheet({ onClose, openedMeanwhile }) {
   const [spotName, setSpotName] = useState('') // where to find us text
+  const [openTime, setOpenTime] = useState(DEFAULT_OPEN) // #shift hours - starts at 6
+  const [closeTime, setCloseTime] = useState(DEFAULT_CLOSE) // and 11
   const [location, setLocation] = useState({ state: 'none', value: null, message: '' }) // none/finding/found/failed
-  const [photo, setPhoto] = useState({ file: null, preview: null })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
-
-  // clean up the preview url when the photo changes or the popup closes
-  useEffect(() => () => { if (photo.preview) URL.revokeObjectURL(photo.preview) }, [photo])
 
   // escape key closes it (unless it's in the middle of opening)
   useEffect(() => {
@@ -32,22 +34,18 @@ function OpenTruckSheet({ onClose, openedMeanwhile }) {
     }
   }
 
-  // #open truck - picked/took a photo, make a preview of it
-  const pickPhoto = (e) => {
-    const file = e.target.files?.[0]
-    if (file) setPhoto({ file, preview: URL.createObjectURL(file) })
-    e.target.value = '' // reset so picking the same photo again still works
-  }
-
   // #open truck - "Open truck" button
   const onSubmit = async (e) => {
     e.preventDefault()
     const name = spotName.trim()
     if (!name) return setError('Add where to find you, like "Wash Park, east lot, by the boathouse".')
+    // #shift hours - "HH:MM" strings compare fine as text
+    if (!openTime || !closeTime) return setError('Add an open and a close time.')
+    if (closeTime <= openTime) return setError('The close time has to be after the open time.')
     setBusy(true)
     setError(null)
     try {
-      await openShift({ spotName: name, location: location.value, photoFile: photo.file })
+      await openShift({ spotName: name, location: location.value, openTime, closeTime })
       onClose() // worked, close the popup
     } catch (err) {
       setError(err.message)
@@ -77,6 +75,18 @@ function OpenTruckSheet({ onClose, openedMeanwhile }) {
             placeholder="Wash Park, east lot, by the boathouse" required />
         </label>
 
+        {/* #shift hours - open + close time side by side, 6 and 11 unless changed */}
+        <div className="shift-sheet__times">
+          <label className="shift-sheet__field">
+            Opens
+            <input type="time" value={openTime} onChange={(e) => setOpenTime(e.target.value)} step="900" required />
+          </label>
+          <label className="shift-sheet__field">
+            Closes
+            <input type="time" value={closeTime} onChange={(e) => setCloseTime(e.target.value)} step="900" required />
+          </label>
+        </div>
+
         {/* location button, or a checkmark message once it's found */}
         <div className="shift-sheet__field">
           <span>Location</span>
@@ -91,20 +101,6 @@ function OpenTruckSheet({ onClose, openedMeanwhile }) {
           {location.state === 'failed' && <p className="shift-sheet__hint">{location.message}</p>}
         </div>
 
-        {/* photo picker, opens the camera on phones */}
-        <div className="shift-sheet__field">
-          <span>Photo of the truck</span>
-          <div className="shift-sheet__photo">
-            {photo.preview
-              ? <img src={photo.preview} alt="" width="72" height="72" />
-              : <span className="shift-sheet__photo-empty">Optional</span>}
-            <label className="shift-sheet__secondary">
-              {photo.preview ? 'Replace' : 'Take or choose photo'}
-              <input type="file" accept="image/*" onChange={pickPhoto} hidden />
-            </label>
-          </div>
-        </div>
-
         {error && <p className="shift-sheet__error" role="alert">{error}</p>}
 
         <div className="shift-sheet__actions">
@@ -114,6 +110,42 @@ function OpenTruckSheet({ onClose, openedMeanwhile }) {
           <button type="button" className="shift-sheet__secondary" onClick={onClose} disabled={busy}>Cancel</button>
         </div>
       </form>
+    </div>
+  )
+}
+
+// #shift photo - once open, owners add (or replace) a photo of the truck at the spot.
+// opens the camera on phones. customers see it in the calendar's currently card
+function ShiftPhoto({ shift }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  const photo = shiftPhotoUrl(shift.photo_path)
+
+  const pickPhoto = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = '' // reset so picking the same photo again still works
+    if (!file) return
+    setBusy(true)
+    setError(null)
+    try {
+      await addShiftPhoto(shift, file)
+    } catch (err) {
+      setError(err.message)
+    }
+    setBusy(false)
+  }
+
+  return (
+    <div className="shift-photo">
+      {photo
+        ? <img src={photo} alt="Photo of the truck at today's spot" width="56" height="56" />
+        : <span className="shift-photo__empty">No photo</span>}
+      {/* label instead of a button so tapping it opens the file picker */}
+      <label className={`shift-controls__button shift-controls__button--plain shift-photo__pick${busy ? ' is-busy' : ''}`}>
+        {busy ? 'Uploading...' : photo ? 'Replace photo' : 'Add photo'}
+        <input type="file" accept="image/*" onChange={pickPhoto} disabled={busy} hidden />
+      </label>
+      {error && <p className="shift-controls__error" role="alert">{error}</p>}
     </div>
   )
 }
@@ -168,7 +200,10 @@ export default function ShiftControls() {
         <p className="shift-controls__status">
           <strong>Open</strong> since {formatShiftTime(shift.opened_at)}
           {shift.spot_name && <> at {shift.spot_name}</>}
+          {shift.close_time && <>, until {formatClock(shift.close_time)}</>}
         </p>
+        {/* #shift photo - add the photo now that they're set up */}
+        <ShiftPhoto shift={shift} />
         {error && <p className="shift-controls__error" role="alert">{error}</p>}
         {/* asks first so it doesn't get closed by accident */}
         {confirmClose ? (

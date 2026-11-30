@@ -10,7 +10,7 @@ import { sendOpenNotification } from './push.js'
 // (customers don't get a realtime event when a shift closes)
 
 // #security - columns customers are allowed to read (stamp_code, opened_by, closed_at are hidden)
-const PUBLIC_COLUMNS = 'id, schedule_date, is_open, opened_at, spot_name, lat, lng, photo_path'
+const PUBLIC_COLUMNS = 'id, schedule_date, is_open, opened_at, spot_name, lat, lng, photo_path, open_time, close_time'
 const BUCKET = 'shift-photos' // storage bucket for the owner's photos
 const RECHECK_MS = 30 * 1000 // 30 sec
 
@@ -124,13 +124,13 @@ export function getPhoneLocation() {
   })
 }
 
-// #open truck - shrink the photo and upload it to the shift-photos bucket
+// #shift photo - shrink the photo and upload it to the shift-photos bucket
 async function uploadShiftPhoto(shiftId, file) {
   const blob = await preparePhoto(file)
   const ext = blob.type === 'image/webp' ? 'webp' : 'jpg'
   const path = `${shiftId}/${Date.now()}.${ext}` // folder per shift
   const { error } = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: blob.type })
-  if (error) throw new Error('Could not upload the photo. Try again, or open without it.')
+  if (error) throw new Error('Could not upload the photo. Try again.')
   return path
 }
 
@@ -139,29 +139,38 @@ export function shiftPhotoUrl(path) {
   return path && supabase ? supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl : null
 }
 
-// deletes a photo if opening failed so we don't leave junk in storage
+// deletes a photo from storage (old one after replacing, or one that failed to save)
 const removeShiftPhoto = async (path) => {
   if (path) await supabase.storage.from(BUCKET).remove([path]).catch(() => {})
 }
 
-// #open truck - creates the shift. owners only, database only allows one open at a time
-export async function openShift({ spotName, location, photoFile }) {
-  const id = crypto.randomUUID() // make the id here so the photo folder can use it
-  let photoPath = null
-  try {
-    if (photoFile) photoPath = await uploadShiftPhoto(id, photoFile)
+// #shift hours - normal hours, the open truck popup starts with these filled in
+export const DEFAULT_OPEN = '06:00'
+export const DEFAULT_CLOSE = '11:00'
 
+// #shift hours - "11:00:00" from the database -> "11 a.m.", "10:30:00" -> "10:30 a.m."
+export function formatClock(time) {
+  if (!time) return ''
+  const [h, m] = time.split(':').map(Number)
+  const hour = h % 12 || 12 // 0 -> 12, 13 -> 1
+  return `${hour}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h < 12 ? 'a.m.' : 'p.m.'}`
+}
+
+// #open truck - creates the shift. owners only, database only allows one open at a time.
+// photo gets added after, once they're set up at the spot (addShiftPhoto)
+export async function openShift({ spotName, location, openTime, closeTime }) {
+  try {
     // link it to today's schedule day if there is one
     const today = coloradoToday()
     const { data: day } = await supabase.from('schedule').select('date').eq('date', today).limit(1)
 
     // add the row
     const { error } = await supabase.from('shifts').insert({
-      id,
       spot_name: spotName,
       lat: location?.lat ?? null,
       lng: location?.lng ?? null,
-      photo_path: photoPath,
+      open_time: openTime, // #shift hours
+      close_time: closeTime,
       schedule_date: day?.[0]?.date ?? null,
     })
     if (error) {
@@ -171,11 +180,28 @@ export async function openShift({ spotName, location, photoFile }) {
         : 'Could not open the truck. Check your connection, or sign in again.')
     }
     sendOpenNotification() // #push notifications - tell everyone who signed up
-  } catch (err) {
-    await removeShiftPhoto(photoPath) // undo the upload
-    throw err
   } finally {
     await refreshShift() // update the screen either way
+  }
+}
+
+// #shift photo - add or replace the photo once the truck is open
+export async function addShiftPhoto(shift, file) {
+  try {
+    const path = await uploadShiftPhoto(shift.id, file)
+    const { data, error } = await supabase
+      .from('shifts')
+      .update({ photo_path: path })
+      .eq('id', shift.id)
+      .eq('is_open', true) // only while it's still open
+      .select('id')
+    if (error || data.length === 0) {
+      await removeShiftPhoto(path) // didn't save, don't leave it in storage
+      throw new Error(error ? 'Could not save the photo. Check your connection, or sign in again.' : 'The truck was already closed.')
+    }
+    if (shift.photo_path) await removeShiftPhoto(shift.photo_path) // replaced, delete the old one
+  } finally {
+    await refreshShift()
   }
 }
 
