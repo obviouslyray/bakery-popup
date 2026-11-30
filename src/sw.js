@@ -20,6 +20,26 @@ registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')))
 //   new CacheFirst({ cacheName: 'truck-images', plugins: [new ExpirationPlugin({ maxEntries: 30 })] }),
 // )
 
-// TODO (sprint 2): push notifications
-// self.addEventListener('push', (event) => { ... self.registration.showNotification(...) })
-// self.addEventListener('notificationclick', (event) => { ... clients.openWindow(...) })
+// #push notifications - the edge function sends { title, body } and this shows it.
+// phones (iphone especially) require every push to actually show something
+self.addEventListener('push', (event) => {
+  let data = {}
+  try { data = event.data ? event.data.json() : {} } catch { /* not json, use the defaults */ }
+  const title = data.title || 'Crumb & Go is open'
+  event.waitUntil(self.registration.showNotification(title, {
+    body: data.body || 'Come find us, we are open until 11.',
+    icon: new URL('pwa-192x192.png', self.registration.scope).href,
+    tag: 'truck-open', // a new one replaces the old one instead of stacking up
+  }))
+})
+
+// tapping the notification opens the app (or brings it to the front if it's already open)
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  event.waitUntil((async () => {
+    const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    const existing = open.find((client) => client.url.startsWith(self.registration.scope))
+    if (existing) return existing.focus()
+    return self.clients.openWindow(self.registration.scope)
+  })())
+})

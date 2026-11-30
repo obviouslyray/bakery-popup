@@ -19,7 +19,7 @@ const PHOTOS = {
 // true if the phone has "reduce motion" on, then we skip the fade
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-export default function HomeScreen({ status = 'closed', hours = '6–11', brand = 'Crumb & Go Bakery & Coffee', imageSrc = defaultWindowImage, animate = true }) {
+export default function HomeScreen({ status = 'closed', hours = '6–11', brand = 'Crumb & Go Bakery & Coffee', imageSrc = defaultWindowImage, animate = true, children }) {
   const view = getSignState(status, hours); // #open/closed - title/subtitle for the current state
   // little line at the bottom of the screen
   const note = view.isOpen ? 'Fresh bakes. Good coffee. See you at the window.' : view.status === 'closed' ? 'Check back for our next opening.' : 'We cannot confirm the current opening status.';
@@ -56,5 +56,7 @@ export default function HomeScreen({ status = 'closed', hours = '6–11', brand 
     <div className={`hf-home__photo-layer${photo ? ' hf-home__photo-layer--on' : ''}`}>
       {photo && <img className={`hf-home__photo${visible ? ' hf-home__photo--visible' : ''}`} src={photo.src} alt={photo.alt} decoding="async" />}
     </div>
+    {/* extra stuff on top of the photo (the notify button) */}
+    {children}
   </section>;
 }

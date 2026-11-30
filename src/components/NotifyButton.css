@@ -1,0 +1,59 @@
+/* #push notifications - sits at the bottom of the home photo, above it (photo layer is z-index 2) */
+.notify {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: 20px;
+  padding: 0 24px;
+  text-align: center;
+}
+
+/* the main button, same brown as the rest of the app */
+.notify__button {
+  min-height: 44px; /* big enough to tap */
+  padding: 10px 22px;
+  border: 2px solid var(--color-accent);
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 45%);
+  cursor: pointer;
+}
+
+/* once it's on it goes lighter so you can tell */
+.notify__button--on {
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.notify__button:disabled { opacity: 0.7; cursor: default; }
+
+/* "add to home screen" link for browser tabs */
+.notify__install {
+  display: inline-block;
+  max-width: 320px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgb(0 0 0 / 55%);
+  color: #fff5dd;
+  font-size: 14px;
+  line-height: 1.4;
+  text-decoration: underline;
+}
+
+/* small message under the button (errors, blocked) */
+.notify__hint {
+  display: inline-block;
+  max-width: 320px;
+  margin: 8px 0 0;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 55%);
+  color: #fff5dd;
+  font-size: 13px;
+  line-height: 1.4;
+}

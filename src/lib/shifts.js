@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from 'react'
 import { preparePhoto } from './image.js'
 import { supabase } from './supabase.js'
+import { sendOpenNotification } from './push.js'
 
 // truck is open = there's an open shift in the database.
 // all the screens share one copy of this so home changes right away when you open/close.
@@ -169,6 +170,7 @@ export async function openShift({ spotName, location, photoFile }) {
         ? 'The truck is already open. The other owner may have just opened it.'
         : 'Could not open the truck. Check your connection, or sign in again.')
     }
+    sendOpenNotification() // #push notifications - tell everyone who signed up
   } catch (err) {
     await removeShiftPhoto(photoPath) // undo the upload
     throw err
