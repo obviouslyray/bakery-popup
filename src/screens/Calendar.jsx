@@ -1,4 +1,5 @@
 // #calendar section - calendar tab
+import DirectionsButton from '../components/DirectionsButton.jsx'
 import { DEFAULT_CLOSE, formatClock, shiftPhotoUrl, useOpenShift } from '../lib/shifts.js'
 import './Calendar.css'
 
@@ -15,6 +16,8 @@ function Currently({ shift }) {
         <p className="currently__spot">{shift.spot_name || 'Open now'}</p>
         {/* #shift hours - close time the owner set when opening */}
         <p className="currently__hours">Open now until {formatClock(shift.close_time || DEFAULT_CLOSE)}</p>
+        {/* #directions - Apple Maps on iPhone, Google Maps otherwise */}
+        <DirectionsButton shift={shift} />
       </div>
     </section>
   )

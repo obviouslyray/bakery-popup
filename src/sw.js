@@ -33,13 +33,21 @@ self.addEventListener('push', (event) => {
   }))
 })
 
-// tapping the notification opens the app (or brings it to the front if it's already open)
+// tapping the notification opens the Calendar tab, where the "Currently" card shows where the
+// truck is. If the app is already open it is brought to the front and moved to the Calendar.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
+  const calendar = new URL('#/calendar', self.registration.scope).href // HashRouter address
   event.waitUntil((async () => {
     const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
     const existing = open.find((client) => client.url.startsWith(self.registration.scope))
-    if (existing) return existing.focus()
-    return self.clients.openWindow(self.registration.scope)
+    if (existing) {
+      try {
+        await existing.focus()
+        await existing.navigate(calendar) // only the #/calendar part changes, so the app doesn't reload
+        return undefined
+      } catch { /* this window can't be moved (not controlled), open a new one below */ }
+    }
+    return self.clients.openWindow(calendar)
   })())
 })

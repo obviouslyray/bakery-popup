@@ -1,0 +1,45 @@
+/* #share - top right of the home photo, above it (photo layer is z-index 2) */
+.share {
+  position: absolute;
+  z-index: 3;
+  top: calc(12px + env(safe-area-inset-top));
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: calc(100% - 24px);
+}
+
+.share__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px; /* big enough to tap */
+  padding: 8px 16px;
+  border: 2px solid var(--color-accent);
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 45%);
+  cursor: pointer;
+}
+
+.share__button:focus-visible {
+  outline: 3px solid var(--color-surface);
+  outline-offset: 3px;
+}
+
+/* "link copied" message */
+.share__hint {
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 65%);
+  color: #fff5dd;
+  font-size: 13px;
+  line-height: 1.4;
+}

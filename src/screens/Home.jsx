@@ -1,6 +1,7 @@
 // #home pic - home tab
 import HomeScreen from '../components/HomeScreen.jsx'
 import NotifyButton from '../components/NotifyButton.jsx'
+import ShareButton from '../components/ShareButton.jsx'
 import { useOpenShift } from '../lib/shifts.js'
 
 export default function Home() {
@@ -10,6 +11,8 @@ export default function Home() {
     <HomeScreen status={status} hours="6–11">
       {/* #push notifications */}
       <NotifyButton />
+      {/* #share - opens the phone's share menu */}
+      <ShareButton />
     </HomeScreen>
   )
 }

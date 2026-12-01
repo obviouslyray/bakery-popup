@@ -1,0 +1,26 @@
+/* #directions - button under the hours on the Currently card */
+.directions__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px; /* big enough to tap */
+  margin-top: 12px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.directions__button:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* shown instead of the button when there's no saved location */
+.directions__hint {
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
