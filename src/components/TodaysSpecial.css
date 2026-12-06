@@ -1,0 +1,89 @@
+/* #daily special - line under the Menu title */
+.special {
+  margin-top: 12px;
+}
+
+/* what customers see */
+.special__line {
+  margin: 0;
+  padding: 12px 14px;
+  border-left: 4px solid var(--color-accent);
+  border-radius: 8px;
+  background: var(--color-surface);
+  box-shadow: 0 2px 8px rgb(60 40 20 / 0.1);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+}
+
+.special__label {
+  display: block;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+/* owner box */
+.special__form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: end;
+  margin-top: 10px;
+  padding: 12px;
+  border: 2px dashed var(--color-border);
+  border-radius: 12px;
+}
+
+.special__field {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.special__field input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-size: 1rem; /* 16px or iphone zooms in */
+  font-weight: 400;
+  color: var(--color-text);
+}
+
+.special__save {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 2px solid var(--color-primary);
+  border-radius: 12px;
+  background: var(--color-primary);
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-surface);
+  cursor: pointer;
+}
+
+.special__save:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.special__hint,
+.special__error {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.special__hint {
+  color: var(--color-muted);
+}
+
+.special__error {
+  font-weight: 600;
+  color: #b23a32;
+}

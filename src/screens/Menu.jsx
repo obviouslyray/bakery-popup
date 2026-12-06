@@ -1,6 +1,7 @@
 // #menu section - menu tab
 import { useCallback, useEffect, useState } from 'react'
 import MenuItemEditor from '../components/MenuItemEditor.jsx'
+import TodaysSpecial from '../components/TodaysSpecial.jsx'
 import { useAuth } from '../lib/auth.jsx'
 import {
   BEVERAGE_SECTIONS, deleteMenuItem, fetchMenu, formatPrice, menuPhotoUrl, saveOrder, updateMenuItem, watchMenu,
@@ -234,6 +235,9 @@ export default function Menu() {
   return (
     <section className="menu">
       <h1>Menu</h1>
+
+      {/* #daily special - "Today's special" line, owners can edit it */}
+      <TodaysSpecial />
 
       {/* error from saving/deleting */}
       {error && <p className="menu__error" role="alert">{error}</p>}

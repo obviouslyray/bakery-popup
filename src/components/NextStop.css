@@ -1,0 +1,42 @@
+/* #next stop - above the notify button on the home photo (photo layer is z-index 2) */
+.next-stop {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: 120px;
+  padding: 0 24px;
+  text-align: center;
+}
+
+.next-stop__text {
+  display: inline-block;
+  max-width: 320px;
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgb(0 0 0 / 60%);
+  color: #fff5dd;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* small "NEXT STOP" heading above the city */
+.next-stop__label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.next-stop__link {
+  display: block;
+  margin-top: 6px;
+  color: #fff5dd;
+  font-size: 13px;
+  text-decoration: underline;
+  text-shadow: 0 1px 4px #000;
+}

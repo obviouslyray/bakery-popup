@@ -1,5 +1,6 @@
 // #calendar section - calendar tab
 import DirectionsButton from '../components/DirectionsButton.jsx'
+import WeekList from '../components/WeekList.jsx'
 import { DEFAULT_CLOSE, formatClock, shiftPhotoUrl, useOpenShift } from '../lib/shifts.js'
 import './Calendar.css'
 
@@ -30,8 +31,8 @@ export default function Calendar() {
       {/* #currently card - only when open */}
       {status === 'open' && shift && <Currently shift={shift} />}
       <h1>This week</h1>
-      {/* #calendar section - the 7 day list isn't built yet */}
-      <p className="placeholder">Placeholder: the next 7 days, each showing the city or Resting up.</p>
+      {/* #calendar section - the next 7 days, each with a city or Resting up */}
+      <WeekList />
     </section>
   )
 }
