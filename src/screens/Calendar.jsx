@@ -1,5 +1,6 @@
 // #calendar section - calendar tab
 import DirectionsButton from '../components/DirectionsButton.jsx'
+import ScheduleEditor from '../components/ScheduleEditor.jsx'
 import WeekList from '../components/WeekList.jsx'
 import { DEFAULT_CLOSE, formatClock, shiftPhotoUrl, useOpenShift } from '../lib/shifts.js'
 import './Calendar.css'
@@ -33,6 +34,8 @@ export default function Calendar() {
       <h1>This week</h1>
       {/* #calendar section - the next 7 days, each with a city or Resting up */}
       <WeekList />
+      {/* #schedule editor - owners only, nothing for customers */}
+      <ScheduleEditor />
     </section>
   )
 }
