@@ -6,7 +6,7 @@ import OwnerBar from './components/OwnerBar.jsx'
 import Home from './screens/Home.jsx'
 import Calendar from './screens/Calendar.jsx'
 import Location from './screens/Location.jsx'
-import Menu from './screens/Menu.jsx'
+import MenuGate from './screens/MenuGate.jsx'
 import Passport from './screens/Passport.jsx'
 import Import from './screens/Import.jsx'
 import Owner from './screens/Owner.jsx'
@@ -30,7 +30,8 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/calendar" element={<Calendar />} />
           <Route path="/location" element={<Location />} />
-          <Route path="/menu" element={<Menu />} />
+          {/* #menu closed - MenuGate shows the closed message to customers, otherwise the menu */}
+          <Route path="/menu" element={<MenuGate />} />
           <Route path="/passport" element={<Passport />} />
           <Route path="/import" element={<Import />} />
           <Route path="/owner" element={<Owner />} />
