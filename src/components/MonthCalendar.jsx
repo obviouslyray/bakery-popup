@@ -5,7 +5,10 @@ import './MonthCalendar.css'
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 
-// what kind of day it is, for the little marker under the number
+// "Colorado Springs, CTU Campus" -> "Colorado Springs" (just the part before a comma)
+const shortCity = (city) => (city ?? '').split(',')[0].trim()
+
+// what kind of day it is, for the label under the number
 function kindOf(row) {
   if (!row) return 'none'
   if (row.resting_up) return 'resting'
@@ -42,18 +45,19 @@ export default function MonthCalendar({ month, rows, today, owner = false, until
               <button key={i} type="button" className={classes} role="gridcell" onClick={() => onSelect(cell.date)}
                 aria-pressed={cell.date === selected} aria-label={longDate(cell.date)}>
                 {cell.day}
-                <span className={`month__mark${needsSpot ? ' month__mark--open' : ''}`} aria-hidden="true" />
+                {/* small city name under the date (or "Rest"). long names get cut off, tapping shows it all */}
+                {kind !== 'none' && (
+                  <span className={`month__city${needsSpot ? ' month__city--no-spot' : ''}`} aria-hidden="true">
+                    {kind === 'resting' ? 'Rest' : shortCity(row.city)}
+                  </span>
+                )}
               </button>
             )
           })}
         </div>
       ))}
-      {/* what the markers mean */}
-      <p className="month__legend">
-        <span><span className="month__mark month__mark--stop" /> Stop</span>
-        <span><span className="month__mark month__mark--resting" /> Resting up</span>
-        {owner && <span><span className="month__mark month__mark--stop month__mark--open" /> Spot not set</span>}
-      </p>
+      {/* owners: what the dotted underline means */}
+      {owner && <p className="month__legend"><span className="month__city month__city--no-spot">City</span> = spot not set yet</p>}
     </div>
   )
 }
