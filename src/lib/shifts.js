@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react'
 import { preparePhoto } from './image.js'
 import { supabase } from './supabase.js'
 import { sendOpenNotification } from './push.js'
+import { rememberTodaySpot } from './schedule.js'
 
 // truck is open = there's an open shift in the database.
 // all the screens share one copy of this so home changes right away when you open/close.
@@ -180,6 +181,7 @@ export async function openShift({ spotName, location, openTime, closeTime }) {
         : 'Could not open the truck. Check your connection, or sign in again.')
     }
     sendOpenNotification() // #push notifications - tell everyone who signed up
+    await rememberTodaySpot(spotName).catch(() => {}) // #calendar section - save it as today's spot for the calendar
   } finally {
     await refreshShift() // update the screen either way
   }

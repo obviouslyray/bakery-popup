@@ -4,6 +4,7 @@ import {
   addShiftPhoto, closeShift, DEFAULT_CLOSE, DEFAULT_OPEN, formatClock, formatShiftTime,
   getPhoneLocation, openShift, refreshShift, shiftPhotoUrl, useOpenShift,
 } from '../lib/shifts.js'
+import { fetchTodaySpot } from '../lib/schedule.js'
 import './ShiftControls.css'
 
 // #open truck - popup for opening. where to find us + hours are required, location is optional.
@@ -15,6 +16,14 @@ function OpenTruckSheet({ onClose, openedMeanwhile }) {
   const [location, setLocation] = useState({ state: 'none', value: null, message: '' }) // none/finding/found/failed
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
+
+  // #open truck - start with today's planned spot from the schedule, if there is one
+  // (only if they haven't started typing yet)
+  useEffect(() => {
+    let cancelled = false
+    fetchTodaySpot().then((spot) => { if (!cancelled && spot) setSpotName((typed) => typed || spot) }).catch(() => {})
+    return () => { cancelled = true }
+  }, [])
 
   // escape key closes it (unless it's in the middle of opening)
   useEffect(() => {

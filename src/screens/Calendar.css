@@ -64,3 +64,79 @@
 .currently__label {
   padding-top: calc(10px + env(safe-area-inset-top));
 }
+
+/* #month calendar - "December 2026" over the grid */
+.cal__month {
+  margin: 4px 0 0;
+  font-size: 1.1rem;
+  color: var(--color-primary);
+}
+
+/* the tapped day, under the grid */
+.cal__day {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: 0 2px 8px rgb(60 40 20 / 0.1);
+}
+
+.cal__day-date {
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.cal__day-what {
+  min-width: 0;
+  font-weight: 700;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* past days are greyed out like on the grid */
+.cal__day--past { background: #f1e9df; }
+.cal__day--past .cal__day-what { color: var(--color-muted); }
+
+/* #month calendar - owner month tabs, scroll sideways if they don't fit */
+.cal__tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin: 4px 0 10px;
+  padding-bottom: 2px;
+  scrollbar-width: none; /* no scrollbar line under the tabs */
+}
+
+.cal__tab {
+  flex: none;
+  padding: 7px 14px;
+  border: 2px solid var(--color-primary);
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.cal__tab--on {
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.cal__hint {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  text-align: center;
+  color: var(--color-muted);
+}
+
+.cal__week-title {
+  margin: 24px 0 0;
+  font-size: 1.1rem;
+  color: var(--color-primary);
+}
