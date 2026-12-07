@@ -92,16 +92,23 @@ export function longDate(iso) {
   return format(iso, { weekday: 'long', month: 'short', day: 'numeric' })
 }
 
-// #month calendar - the month as weeks of 7 (sunday first). days from other months are null,
-// except ones up to `until` after the month ends (so the next 7 days still fit at the end of a month)
+// #month calendar - first and last day the grid shows: the sunday before the 1st through the saturday
+// after the last day (whole weeks). until pushes the end further if the next 7 days run past it
+export function gridRange({ year, month }, until = null) {
+  const { first, last } = monthRange({ year, month })
+  const start = addDays(first, -new Date(`${first}T00:00:00Z`).getUTCDay()) // back to sunday
+  let end = until && until > last ? until : last
+  end = addDays(end, 6 - new Date(`${end}T00:00:00Z`).getUTCDay()) // forward to saturday
+  return { start, end }
+}
+
+// #month calendar - the month as weeks of 7 (sunday first). days from the months before and after
+// fill out the first and last week, inMonth is false for those
 export function monthGrid({ year, month }, until = null) {
   const { first, last } = monthRange({ year, month })
-  const startPad = new Date(`${first}T00:00:00Z`).getUTCDay() // 0 = sunday
-  let end = last
-  if (until && until > last) end = until // spill into next month
-  const cells = Array(startPad).fill(null)
-  for (let d = first; d <= end; d = addDays(d, 1)) cells.push({ date: d, day: Number(d.slice(8)), inMonth: d <= last })
-  while (cells.length % 7) cells.push(null) // finish the last week
+  const { start, end } = gridRange({ year, month }, until)
+  const cells = []
+  for (let d = start; d <= end; d = addDays(d, 1)) cells.push({ date: d, day: Number(d.slice(8)), inMonth: d >= first && d <= last })
   return Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7))
 }
 

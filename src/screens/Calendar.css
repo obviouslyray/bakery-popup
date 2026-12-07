@@ -1,105 +1,42 @@
-/* #currently card - the card at the top of the calendar when open */
-.currently {
-  margin-bottom: 24px;
-  overflow: hidden; /* keeps the photo inside the card */
-  border-radius: 14px;
-  background: var(--color-surface);
-  box-shadow: 0 4px 14px rgb(60 40 20 / 0.15);
-}
-
-/* brown "CURRENTLY" header strip */
-.currently__label {
-  margin: 0;
-  padding: 10px 14px;
-  background: var(--color-primary);
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 0.85rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--color-surface);
-}
-
-/* owner's photo, cropped to 4:3 */
-.currently__photo {
-  display: block;
+/* #currently card - slim green bar at the top while the truck is open */
+.open-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-}
-
-.currently__body {
-  padding: 12px 14px 14px;
-}
-
-/* where to find us text */
-.currently__spot {
-  margin: 0;
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--color-text);
-}
-
-/* green "open now until 11" */
-.currently__hours {
-  margin: 4px 0 0;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #3f6b45;
+  font: inherit;
   font-size: 0.9rem;
-  font-weight: 600;
-  color: #3f6b45;
+  text-align: left;
+  color: #fff;
+  cursor: pointer;
 }
 
-/* edge to edge - negative margins cancel out the page padding so it touches the sides and top */
-.currently {
-  margin-inline: calc(-1 * var(--gutter));
-  margin-top: calc(-24px - env(safe-area-inset-top));
-  border-radius: 0;
+/* little white dot like a live light */
+.open-bar__dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fff;
 }
 
-/* put the padding back on the text so it isn't touching the edge */
-.currently__label,
-.currently__body {
-  padding-inline: var(--gutter);
-}
+.open-bar__text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 
-/* push the header below the notch */
-.currently__label {
-  padding-top: calc(10px + env(safe-area-inset-top));
+.open-bar__more {
+  flex: none;
+  font-weight: 700;
+  text-decoration: underline;
 }
 
 /* #month calendar - "December 2026" over the grid */
-.cal__month {
-  margin: 4px 0 0;
-  font-size: 1.1rem;
-  color: var(--color-primary);
+.cal__title {
+  margin: 0 0 4px;
 }
-
-/* the tapped day, under the grid */
-.cal__day {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-top: 10px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--color-surface);
-  box-shadow: 0 2px 8px rgb(60 40 20 / 0.1);
-}
-
-.cal__day-date {
-  font-weight: 700;
-  color: var(--color-primary);
-}
-
-.cal__day-what {
-  min-width: 0;
-  font-weight: 700;
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-
-/* past days are greyed out like on the grid */
-.cal__day--past { background: #f1e9df; }
-.cal__day--past .cal__day-what { color: var(--color-muted); }
 
 /* #month calendar - owner month tabs, scroll sideways if they don't fit */
 .cal__tabs {
@@ -133,10 +70,4 @@
   font-size: 0.85rem;
   text-align: center;
   color: var(--color-muted);
-}
-
-.cal__week-title {
-  margin: 24px 0 0;
-  font-size: 1.1rem;
-  color: var(--color-primary);
 }

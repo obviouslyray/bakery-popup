@@ -54,8 +54,8 @@ button.month__cell { cursor: pointer; }
   color: var(--color-muted);
 }
 
-/* first days of next month at the end of the month, a bit lighter */
-.month__cell--spill { opacity: 0.75; }
+/* days from the month before/after (fill out the first + last week), lighter */
+.month__cell--spill { opacity: 0.5; }
 
 /* today gets a gold ring */
 .month__cell--today { border-color: var(--color-accent); }

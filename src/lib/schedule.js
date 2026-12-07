@@ -1,7 +1,7 @@
 // #calendar section - reads and saves the schedule table (one row per day: a city or "resting up")
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase.js'
-import { addDays, denverDate, monthRange } from './scheduleDays.js'
+import { addDays, denverDate, gridRange } from './scheduleDays.js'
 
 export const CITY_MAX = 60
 
@@ -97,9 +97,9 @@ async function fetchCustomerMonth() {
 }
 export const useCustomerMonth = () => useLoader(fetchCustomerMonth, 'customer')
 
-// #month calendar - owners: everything in the month they are looking at, spots included
+// #month calendar - owners: everything the month grid shows (whole weeks), spots included
 export function useOwnerMonth(month) {
-  const { first, last } = monthRange(month)
+  const { start: first, end: last } = gridRange(month)
   return useLoader(async () => {
     if (!supabase) throw new Error('Supabase is not set up')
     const { data, error } = await supabase.from('schedule').select('date, city, spot, resting_up')

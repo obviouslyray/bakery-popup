@@ -20,7 +20,7 @@ export default function NextStop() {
         <span className="next-stop__label">Next stop</span>
         {stop.label} &middot; {stop.city}
       </p>
-      <Link to="/calendar" className="next-stop__link">See the full week</Link>
+      <Link to="/calendar" className="next-stop__link">See the calendar</Link>
     </div>
   )
 }

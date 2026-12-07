@@ -25,7 +25,6 @@ export default function MonthCalendar({ month, rows, today, owner = false, until
       {monthGrid(month, until).map((week, w) => (
         <div key={w} className="month__row" role="row">
           {week.map((cell, i) => {
-            if (!cell) return <span key={i} className="month__cell month__cell--blank" role="gridcell" />
             const row = byDate.get(cell.date)
             const when = cell.date < today ? 'past' : cell.date <= weekEnd ? 'week' : 'later'
             // customers can't see anything past the next 7 days, so those days aren't buttons
@@ -36,7 +35,7 @@ export default function MonthCalendar({ month, rows, today, owner = false, until
               'month__cell', `month__cell--${when}`, `month__cell--${kind}`,
               cell.date === today && 'month__cell--today',
               cell.date === selected && 'month__cell--selected',
-              !cell.inMonth && 'month__cell--spill', // first days of next month
+              !cell.inMonth && 'month__cell--spill', // days from the month before/after that fill out the weeks
             ].filter(Boolean).join(' ')
             if (hidden) return <span key={i} className={classes} role="gridcell">{cell.day}</span>
             return (
