@@ -84,7 +84,7 @@ button.month__cell { cursor: pointer; }
   color: #3f6b45; /* green like the open sign */
 }
 
-/* resting up is grey */
+/* closed (resting up) is grey */
 .month__cell--resting .month__city {
   font-style: italic;
   color: var(--color-muted);

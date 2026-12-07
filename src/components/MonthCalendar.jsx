@@ -45,10 +45,10 @@ export default function MonthCalendar({ month, rows, today, owner = false, until
               <button key={i} type="button" className={classes} role="gridcell" onClick={() => onSelect(cell.date)}
                 aria-pressed={cell.date === selected} aria-label={longDate(cell.date)}>
                 {cell.day}
-                {/* small city name under the date (or "Rest"). long names get cut off, tapping shows it all */}
+                {/* small city name under the date (or "Closed"). long names get cut off, tapping shows it all */}
                 {kind !== 'none' && (
                   <span className={`month__city${needsSpot ? ' month__city--no-spot' : ''}`} aria-hidden="true">
-                    {kind === 'resting' ? 'Rest' : shortCity(row.city)}
+                    {kind === 'resting' ? 'Closed' : shortCity(row.city)}
                   </span>
                 )}
               </button>
