@@ -118,7 +118,7 @@
   .day-card, .day-card__panel { animation: none; }
 }
 
-/* #shift hours - "Hours 6–11" with "(subject to change)" small underneath */
+/* #shift hours - "Hours 6–11" with "(Hours subject to change)" small underneath */
 .day-card__hours {
   display: grid;
   margin: 2px 0 0;

@@ -32,7 +32,7 @@ export default function DayCard({ date, row, today, shift, onClose }) {
 
   // smaller lines under it
   let details = []
-  let hours = false // upcoming stop: show "Hours 6–11" + "(subject to change)"
+  let hours = false // upcoming stop: show "Hours 6–11" + "(Hours subject to change)"
   if (openNow) details = [`Open now until ${formatClock(shift.close_time || DEFAULT_CLOSE)}`]
   else if (!past && row?.city && !row.resting_up) {
     hours = true
@@ -56,7 +56,7 @@ export default function DayCard({ date, row, today, shift, onClose }) {
           {hours && (
             <p className="day-card__hours">
               Hours {formatClock(DEFAULT_OPEN).replace(/ [ap]\.m\./, '')}–{formatClock(DEFAULT_CLOSE).replace(/ [ap]\.m\./, '')}
-              <small className="day-card__fine">(subject to change)</small>
+              <small className="day-card__fine">(Hours subject to change)</small>
             </p>
           )}
           {details.map((d) => <p key={d} className="day-card__detail">{d}</p>)}
