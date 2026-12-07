@@ -24,6 +24,20 @@ function OpenBar({ shift, onOpen }) {
 }
 
 // #month calendar - customers: this month only (plus the days that fill out the weeks), no switching months
+// #today box - "Today | Pueblo" (or Closed / Open now) under the grid
+function TodayBox({ row, shift, onOpen }) {
+  let what = 'To be announced'
+  if (shift) what = shift.spot_name || 'Open now'
+  else if (row?.resting_up) what = 'Closed'
+  else if (row?.city) what = row.city.split(',')[0].trim() // city only, same as the grid
+  return (
+    <button type="button" className={`cal__day${shift ? ' cal__day--open' : ''}`} onClick={onOpen}>
+      <span className="cal__day-date">Today</span>
+      <span className="cal__day-what">{shift && <span className="cal__day-badge">Open now</span>}{what}</span>
+    </button>
+  )
+}
+
 function CustomerMonth({ today, shift }) {
   const { status, rows } = useCustomerMonth()
   const [selected, setSelected] = useState(null) // day that's blown up, if any
@@ -39,6 +53,8 @@ function CustomerMonth({ today, shift }) {
         <>
           <MonthCalendar month={month} rows={rows} today={today} until={addDays(today, 6)}
             selected={selected} onSelect={setSelected} />
+          {/* #today box - quick look at today under the grid, tap it for the full card */}
+          <TodayBox row={rows.find((r) => r.date === today)} shift={shift} onOpen={() => setSelected(today)} />
           <p className="cal__hint">Tap a day to see where we'll be.</p>
         </>
       )}
