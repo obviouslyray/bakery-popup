@@ -6,6 +6,7 @@ import { useAuth } from '../lib/auth.jsx'
 import {
   BEVERAGE_SECTIONS, deleteMenuItem, fetchMenu, formatPrice, menuPhotoUrl, saveOrder, updateMenuItem, watchMenu,
 } from '../lib/menu.js'
+import ShowMoreText from '../components/ShowMoreText.jsx'
 import './Menu.css'
 
 // #menu section - the two folder tabs. beverages is category 'coffee' in the database
@@ -88,8 +89,9 @@ function MenuItem({ item, owner }) {
               {!item.on_today && <span className="menu-item__label menu-item__label--owner">Not on today's menu</span>}
             </div>
           )}
-          {item.description && <p className="menu-item__description">{item.description}</p>}
-          {item.ingredients && <p className="menu-item__detail">{item.ingredients}</p>}
+          {/* long text gets cut off with a blue Show more */}
+          {item.description && <ShowMoreText className="menu-item__description" text={item.description} lines={4} />}
+          {item.ingredients && <ShowMoreText className="menu-item__detail" text={item.ingredients} lines={2} />}
           {/* allergens list */}
           {item.allergens.length > 0 && (
             <p className="menu-item__detail menu-item__allergens">Contains: {item.allergens.join(', ')}</p>

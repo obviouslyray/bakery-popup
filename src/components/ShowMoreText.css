@@ -1,0 +1,27 @@
+/* #menu section - cut the text off after a few lines (the number comes from the component) */
+.show-more--clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--show-more-lines, 4);
+  line-clamp: var(--show-more-lines, 4);
+  overflow: hidden;
+}
+
+/* blue "Show more" / "Show less" link */
+.show-more__button {
+  display: inline-block;
+  margin: 2px 0 4px;
+  padding: 4px 0; /* a little taller so it's easy to tap */
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #1f6fd1;
+  cursor: pointer;
+}
+
+.show-more__button:hover,
+.show-more__button:focus-visible {
+  text-decoration: underline;
+}
