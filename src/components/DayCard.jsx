@@ -32,9 +32,11 @@ export default function DayCard({ date, row, today, shift, onClose }) {
 
   // smaller lines under it
   let details = []
+  let hours = false // upcoming stop: show "Hours 6–11" + "(subject to change)"
   if (openNow) details = [`Open now until ${formatClock(shift.close_time || DEFAULT_CLOSE)}`]
   else if (!past && row?.city && !row.resting_up) {
-    details = [`Hours ${formatClock(DEFAULT_OPEN).replace(' a.m.', '')}–${formatClock(DEFAULT_CLOSE)}`, 'Exact spot posted when we open']
+    hours = true
+    details = ['Exact spot posted when we open']
   } else if (past && row?.city && !row.resting_up) details = ['Where we were']
 
   return (
@@ -50,6 +52,13 @@ export default function DayCard({ date, row, today, shift, onClose }) {
         <div className="day-card__body">
           {openNow && <p className="day-card__badge">We're open</p>}
           <p className={`day-card__main day-card__main--${kind}`}>{main}</p>
+          {/* #shift hours - normal hours, the owner can change them the day of */}
+          {hours && (
+            <p className="day-card__hours">
+              Hours {formatClock(DEFAULT_OPEN).replace(/ [ap]\.m\./, '')}–{formatClock(DEFAULT_CLOSE).replace(/ [ap]\.m\./, '')}
+              <small className="day-card__fine">(subject to change)</small>
+            </p>
+          )}
           {details.map((d) => <p key={d} className="day-card__detail">{d}</p>)}
           {/* #directions - only while open */}
           {openNow && <DirectionsButton shift={shift} />}
