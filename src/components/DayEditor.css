@@ -27,7 +27,7 @@
   color: var(--color-primary);
 }
 
-/* resting up checkbox */
+/* closed checkbox (resting_up in the database) */
 .day-sheet__rest {
   display: flex;
   align-items: center;

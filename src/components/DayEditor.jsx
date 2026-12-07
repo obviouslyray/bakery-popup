@@ -1,4 +1,4 @@
-// #schedule editor - owners tap a day on the month calendar to set the city, the spot, or resting up.
+// #schedule editor - owners tap a day on the month calendar to set the city, the spot, or mark it closed.
 // the spot is optional, it can stay blank until it's permitted
 import { useEffect, useState } from 'react'
 import { CITY_MAX, SPOT_MAX, saveDay } from '../lib/schedule.js'
@@ -46,7 +46,7 @@ export default function DayEditor({ date, row, onClose }) {
 
         <label className="day-sheet__rest">
           <input type="checkbox" checked={resting} disabled={busy} onChange={(e) => setResting(e.target.checked)} />
-          Resting up
+          Closed
         </label>
 
         {/* city + spot only matter if it's not a rest day */}

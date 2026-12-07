@@ -74,7 +74,7 @@ function OwnerMonth({ today }) {
       {status === 'error' && <p className="placeholder">Could not load this month. Check your connection.</p>}
       <MonthCalendar month={month} rows={status === 'ready' ? rows : []} today={today} owner
         selected={editing} onSelect={setEditing} />
-      <p className="cal__hint">Tap a day to set the city, the spot, or Resting up.</p>
+      <p className="cal__hint">Tap a day to set the city and spot, or mark it Closed.</p>
       {editing && (
         <DayEditor key={editing} date={editing} row={rows.find((r) => r.date === editing)} onClose={() => setEditing(null)} />
       )}

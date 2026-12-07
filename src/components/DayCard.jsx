@@ -26,7 +26,7 @@ export default function DayCard({ date, row, today, shift, onClose }) {
   let main
   let kind = 'stop'
   if (openNow) main = shift.spot_name || row?.city || 'Open now'
-  else if (row?.resting_up) { main = 'Resting up'; kind = 'quiet' }
+  else if (row?.resting_up) { main = 'Closed'; kind = 'quiet' }
   else if (row?.city) main = past ? fullPlace(row) : row.city
   else { main = past ? 'No stop' : 'To be announced'; kind = 'quiet' }
 

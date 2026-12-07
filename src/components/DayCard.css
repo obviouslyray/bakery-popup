@@ -84,7 +84,7 @@
   color: var(--color-text);
 }
 
-/* resting up / to be announced are quieter */
+/* closed / to be announced are quieter */
 .day-card__main--quiet {
   font-weight: 600;
   font-style: italic;
