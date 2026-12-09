@@ -1,7 +1,8 @@
 // #passport - passport tab
 import { useState } from 'react'
+import MoveStamps from '../components/MoveStamps.jsx'
 import QrSheet from '../components/QrSheet.jsx'
-import { formatStampDate, loadStamps, stampStyle, transferUrl } from '../lib/stamps.js'
+import { formatStampDate, loadStamps, stampStyle } from '../lib/stamps.js'
 import './Passport.css'
 
 const STAMPS_PER_PAGE = 10 // 10 stamps per page
@@ -24,7 +25,7 @@ const Arrow = ({ direction }) => (
 )
 
 export default function Passport() {
-  const [stamps] = useState(loadStamps) // #stamps - load from the phone once
+  const [stamps, setStamps] = useState(loadStamps) // #stamps - load from the phone once, updated after Get
   // always at least 1 page, a new one starts when the last is full
   const pageCount = Math.max(1, Math.ceil(stamps.length / STAMPS_PER_PAGE))
   const [page, setPage] = useState(0) // which page we're on (0 = first)
@@ -91,14 +92,14 @@ export default function Passport() {
         </footer>
       </div>
 
-      {/* #passport qr code - button to move stamps to a new phone */}
+      {/* #move stamps - one button for sending and getting stamps */}
       <button type="button" className="passport__action" onClick={() => setSheet('transfer')}>
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor"
           strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" />
           <rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3M21 14v.01M17 21h4v-4M14 18v3" />
         </svg>
-        Move stamps to a new phone
+        Move stamps
       </button>
       {/* #passport qr code - share the app button */}
       <button type="button" className="passport__action passport__action--secondary" onClick={() => setSheet('share')}>
@@ -109,19 +110,8 @@ export default function Passport() {
         Share the app
       </button>
 
-      {/* #passport qr code - qr with all the stamps in the link */}
-      {sheet === 'transfer' && (
-        <QrSheet
-          title="Move stamps to a new phone"
-          url={stamps.length > 0 ? transferUrl(stamps) : null}
-          alt={`QR code holding ${stamps.length} stamps`}
-          onClose={closeSheet}
-        >
-          {stamps.length > 0
-            ? `On the new phone, open the camera and scan this code. Your ${stamps.length} stamps will be added to the passport there.`
-            : 'There are no stamps to move yet.'}
-        </QrSheet>
-      )}
+      {/* #move stamps - send (show qr) or get (scan qr) */}
+      {sheet === 'transfer' && <MoveStamps stamps={stamps} onImported={setStamps} onClose={closeSheet} />}
       {/* #passport qr code - qr that goes to the install page */}
       {sheet === 'share' && (
         <QrSheet
