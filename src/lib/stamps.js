@@ -1,10 +1,11 @@
 // #stamps - passport stamps are saved on the phone (localStorage). no customer accounts,
 // so the qr code is how you move them to a new phone
 
-const STORAGE_KEY = 'passport-stamps-v2' // where the stamps get saved
+const STORAGE_KEY = 'passport-stamps-v3' // where the stamps get saved
 
-// old storage key, cleared out when stamps load
-const LEGACY_SAMPLE_KEY = 'passport-stamps'
+// old storage keys, cleared out when stamps load. v2 is the one-time wipe from dec 2026,
+// every passport starts empty after that
+const OLD_KEYS = ['passport-stamps', 'passport-stamps-v2']
 
 const sortByDate = (stamps) => [...stamps].sort((a, b) => a.date.localeCompare(b.date)) // oldest first
 const keyOf = (stamp) => `${stamp.date}|${stamp.city}` // date + city, used to spot duplicates
@@ -16,7 +17,7 @@ const isStamp = (s) =>
 // #stamps - load stamps from the phone
 export function loadStamps() {
   try {
-    localStorage.removeItem(LEGACY_SAMPLE_KEY) // clear the old key
+    OLD_KEYS.forEach((key) => localStorage.removeItem(key)) // clear the old keys
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw === null) return [] // nothing saved yet
     const parsed = JSON.parse(raw)
