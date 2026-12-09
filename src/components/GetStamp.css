@@ -1,0 +1,53 @@
+/* #get new stamp - "type the code instead" box */
+.get-stamp__form {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.get-stamp__label {
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+/* big spaced-out letters so the code is easy to check */
+.get-stamp__input {
+  width: min(240px, 100%);
+  padding: 12px;
+  border: 2px solid var(--color-primary);
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.get-stamp__input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.get-stamp__error {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #b23a32;
+}
+
+/* #get new stamp - text link that swaps between camera and typing */
+.get-stamp__switch {
+  margin-top: 10px;
+  padding: 6px 10px;
+  border: 0;
+  background: none;
+  color: #1f6fd1;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}

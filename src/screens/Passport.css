@@ -203,7 +203,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* #passport qr code - "share the app" button (outlined) */
+/* #get new stamp - "get new stamp" button (outlined) */
 .passport__action--secondary {
   margin-top: 10px;
   background: var(--color-surface);

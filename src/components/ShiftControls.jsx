@@ -1,10 +1,12 @@
 // #open truck / #close truck - owner controls on the home page
 import { useEffect, useState } from 'react'
 import {
-  addShiftPhoto, closeShift, DEFAULT_CLOSE, DEFAULT_OPEN, formatClock, formatShiftTime,
+  addShiftPhoto, closeShift, DEFAULT_CLOSE, DEFAULT_OPEN, fetchStampCode, formatClock, formatShiftTime,
   getPhoneLocation, openShift, refreshShift, shiftPhotoUrl, useOpenShift,
 } from '../lib/shifts.js'
 import { fetchTodaySpot } from '../lib/schedule.js'
+import { stampLink } from '../lib/qr.js'
+import QrSheet from './QrSheet.jsx'
 import './ShiftControls.css'
 
 // #open truck - popup for opening. where to find us + hours are required, location is optional.
@@ -159,6 +161,44 @@ function ShiftPhoto({ shift }) {
   )
 }
 
+// #get new stamp - once open, owners show this qr at the window. customers scan it with
+// Get new stamp on the passport. the code is new every shift, so old screenshots stop working
+function StampCode({ shift }) {
+  const [code, setCode] = useState(null) // the shift's stamp code once loaded
+  const [showing, setShowing] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+
+  const show = async () => {
+    setBusy(true)
+    setError(null)
+    try {
+      setCode(await fetchStampCode(shift.id))
+      setShowing(true)
+    } catch {
+      setError('Could not load the stamp code. Check the connection and try again.')
+    }
+    setBusy(false)
+  }
+
+  return (
+    <>
+      <button type="button" className="shift-controls__button shift-controls__button--plain" onClick={show} disabled={busy}>
+        {busy ? 'Loading...' : 'Show stamp code'}
+      </button>
+      {error && <p className="shift-controls__error" role="alert">{error}</p>}
+      {showing && code && (
+        <QrSheet title="Today's stamp code" url={stampLink(code)} alt="QR code for today's passport stamp"
+          onClose={() => setShowing(false)}>
+          Customers open the app, tap Get new stamp on the Passport, and scan this.
+          Or they can type the code:
+          <span className="stamp-code__text">{code}</span>
+        </QrSheet>
+      )}
+    </>
+  )
+}
+
 // owner panel on home: open the truck or close it
 export default function ShiftControls() {
   const { status, shift } = useOpenShift()
@@ -213,6 +253,8 @@ export default function ShiftControls() {
         </p>
         {/* #shift photo - add the photo now that they're set up */}
         <ShiftPhoto shift={shift} />
+        {/* #get new stamp - qr customers scan for today's stamp */}
+        <StampCode shift={shift} />
         {error && <p className="shift-controls__error" role="alert">{error}</p>}
         {/* asks first so it doesn't get closed by accident */}
         {confirmClose ? (

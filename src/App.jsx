@@ -9,6 +9,7 @@ import Location from './screens/Location.jsx'
 import MenuGate from './screens/MenuGate.jsx'
 import Passport from './screens/Passport.jsx'
 import Import from './screens/Import.jsx'
+import Stamp from './screens/Stamp.jsx'
 import Owner from './screens/Owner.jsx'
 import Install from './screens/Install.jsx'
 
@@ -34,6 +35,8 @@ export default function App() {
           <Route path="/menu" element={<MenuGate />} />
           <Route path="/passport" element={<Passport />} />
           <Route path="/import" element={<Import />} />
+          {/* #get new stamp - where the truck's stamp qr goes if scanned with the normal camera */}
+          <Route path="/stamp" element={<Stamp />} />
           <Route path="/owner" element={<Owner />} />
           <Route path="/install" element={<Install />} />
           {/* anything else just goes back home */}

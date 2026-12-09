@@ -26,3 +26,19 @@ export function stampDataFrom(text) {
   const query = text.split('#')[1]?.split('?')[1]
   return query ? new URLSearchParams(query).get('d') : null
 }
+
+// #get new stamp - the link inside the truck's stamp qr. scanning it in the app reads the code,
+// scanning it with the normal camera opens the #/stamp page instead
+export function stampLink(code) {
+  const { origin, pathname } = window.location
+  return `${origin}${pathname}#/stamp?c=${code}`
+}
+
+// #get new stamp - pulls the truck's stamp code out of a scanned qr (the stamp link) or typed text.
+// codes are 8 letters/numbers. null if it doesn't look like one
+export function stampCodeFrom(text) {
+  if (typeof text !== 'string') return null
+  const query = text.split('#')[1]?.split('?')[1]
+  const code = (query ? new URLSearchParams(query).get('c') : text)?.trim().toUpperCase()
+  return code && /^[A-Z0-9]{8}$/.test(code) ? code : null
+}

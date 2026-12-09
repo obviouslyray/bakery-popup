@@ -229,3 +229,13 @@
   grid-template-columns: 2fr 1fr;
   gap: 10px;
 }
+
+/* #get new stamp - the typed code under the owner's stamp qr, big and spaced out */
+.stamp-code__text {
+  display: block;
+  margin-top: 10px;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--color-primary);
+}

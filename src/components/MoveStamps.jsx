@@ -1,7 +1,8 @@
 // #move stamps - one popup for moving stamps between phones.
 // Send shows this phone's qr, Get scans the other phone's qr with the camera inside the app
 // (scanning with the normal camera app opens the browser instead, which has its own storage on iphone)
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import QrScanner from './QrScanner.jsx'
 import { stampDataFrom, useQrImage } from '../lib/qr.js'
 import { decodeStamps, loadStamps, mergeStamps, saveStamps, transferUrl } from '../lib/stamps.js'
 import './QrSheet.css'
@@ -66,84 +67,22 @@ function SendPanel({ stamps }) {
 
 // #move stamps - camera that looks for a stamp qr and adds the stamps to this passport
 function GetPanel({ onImported }) {
-  const videoRef = useRef(null)
-  const [status, setStatus] = useState('starting') // starting | scanning | denied | unsupported | error
   const [badCode, setBadCode] = useState(false) // saw a qr that isn't a stamp code
   const [result, setResult] = useState(null) // { addedCount, saved } once a code worked
-  const [attempt, setAttempt] = useState(0) // bumped by "Try again" to restart the camera
 
-  useEffect(() => {
-    if (result) return // done, camera stays off
-    let stopped = false
-    let stream = null
-    let timer = null
-
-    // returns true when the code was a stamp code
-    const handleCode = (text) => {
-      const incoming = decodeStamps(stampDataFrom(text))
-      if (!incoming) {
-        setBadCode(true)
-        return false
-      }
-      const { merged, addedCount } = mergeStamps(loadStamps(), incoming)
-      const saved = addedCount === 0 || saveStamps(merged)
-      if (saved && addedCount > 0) onImported(merged)
-      setResult({ addedCount, saved })
-      return true
+  // #move stamps - runs for every qr the camera sees. true = it was a move-stamps code, stop the camera
+  const handleCode = useCallback((text) => {
+    const incoming = decodeStamps(stampDataFrom(text))
+    if (!incoming) {
+      setBadCode(true)
+      return false
     }
-
-    async function start() {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        setStatus('unsupported')
-        return
-      }
-      try {
-        // the qr reader only loads when someone actually opens Get
-        const [{ default: jsQR }, media] = await Promise.all([
-          import('jsqr'),
-          navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }),
-        ])
-        stream = media
-        if (stopped) {
-          media.getTracks().forEach((t) => t.stop())
-          return
-        }
-        const video = videoRef.current
-        video.srcObject = media
-        await video.play()
-        if (stopped) return
-        setStatus('scanning')
-
-        // look at a frame about 5 times a second
-        const canvas = document.createElement('canvas')
-        const ctx = canvas.getContext('2d', { willReadFrequently: true })
-        const look = () => {
-          if (stopped) return
-          if (video.videoWidth > 0) {
-            const scale = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight)) // smaller = faster
-            canvas.width = Math.round(video.videoWidth * scale)
-            canvas.height = Math.round(video.videoHeight * scale)
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
-            const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height)
-            const code = jsQR(data, width, height, { inversionAttempts: 'dontInvert' })
-            if (code && handleCode(code.data)) return
-          }
-          timer = setTimeout(look, 200)
-        }
-        look()
-      } catch (err) {
-        if (!stopped) setStatus(err?.name === 'NotAllowedError' ? 'denied' : 'error')
-      }
-    }
-
-    start()
-    // turn the camera off when the popup closes, the tab switches, or a code worked
-    return () => {
-      stopped = true
-      clearTimeout(timer)
-      stream?.getTracks().forEach((t) => t.stop())
-    }
-  }, [result, attempt, onImported])
+    const { merged, addedCount } = mergeStamps(loadStamps(), incoming)
+    const saved = addedCount === 0 || saveStamps(merged)
+    if (saved && addedCount > 0) onImported(merged)
+    setResult({ addedCount, saved })
+    return true
+  }, [onImported])
 
   // a code worked, show what happened
   if (result) {
@@ -164,29 +103,9 @@ function GetPanel({ onImported }) {
     )
   }
 
-  const retry = () => {
-    setStatus('starting')
-    setAttempt((n) => n + 1)
-  }
-
-  let message = 'Point the camera at the code on the other phone.'
-  if (status === 'starting') message = 'Starting the camera...'
-  if (badCode) message = 'That code is not a stamp code. Scan the one under Send on the other phone.'
-  if (status === 'denied') message = 'Camera access is turned off. Allow the camera for this app in your phone settings, then try again.'
-  if (status === 'unsupported') message = 'This phone cannot open the camera here.'
-  if (status === 'error') message = 'Could not start the camera. Please try again.'
-  const failed = status === 'denied' || status === 'error'
-
   return (
-    <>
-      {status !== 'unsupported' && (
-        <div className="move__camera">
-          <video ref={videoRef} playsInline muted aria-label="Camera view for scanning the code" />
-          <span className="move__frame" aria-hidden="true" />
-        </div>
-      )}
-      <p className="qr-sheet__text" role="status">{message}</p>
-      {failed && <button type="button" className="move__retry" onClick={retry}>Try again</button>}
-    </>
+    <QrScanner onCode={handleCode} hint={badCode
+      ? 'That is not a Move stamps code. Scan the one under Send on the other phone.'
+      : 'Point the camera at the code on the other phone.'} />
   )
 }

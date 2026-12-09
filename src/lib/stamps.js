@@ -1,5 +1,6 @@
 // #stamps - passport stamps are saved on the phone (localStorage). no customer accounts,
 // so the qr code is how you move them to a new phone
+import { supabase } from './supabase.js'
 
 const STORAGE_KEY = 'passport-stamps-v3' // where the stamps get saved
 
@@ -95,4 +96,21 @@ export function stampStyle(index) {
 export function formatStampDate(date) {
   const [year, month, day] = date.split('-')
   return `${MONTHS[Number(month) - 1]} ${day} ${year}`
+}
+
+// #get new stamp - asks supabase for a stamp. only works with the code from the truck that's open
+// right now. gives back { date, city } or null if the code is wrong or the truck is closed
+export async function collectStamp(code) {
+  if (!supabase) throw new Error('Supabase is not set up')
+  const { data, error } = await supabase.rpc('collect_stamp', { code })
+  if (error) throw error
+  const stamp = data?.[0]
+  return isStamp(stamp) ? { date: stamp.date, city: stamp.city } : null
+}
+
+// #get new stamp - adds one stamp to the passport (skips it if that day + city is already there)
+export function addStamp(stamp) {
+  const { merged, addedCount } = mergeStamps(loadStamps(), [stamp])
+  const saved = addedCount === 0 || saveStamps(merged)
+  return { merged, added: addedCount > 0, saved }
 }

@@ -1,7 +1,7 @@
 // #passport - passport tab
 import { useState } from 'react'
+import GetStamp from '../components/GetStamp.jsx'
 import MoveStamps from '../components/MoveStamps.jsx'
-import QrSheet from '../components/QrSheet.jsx'
 import { formatStampDate, loadStamps, stampStyle } from '../lib/stamps.js'
 import './Passport.css'
 
@@ -25,11 +25,11 @@ const Arrow = ({ direction }) => (
 )
 
 export default function Passport() {
-  const [stamps, setStamps] = useState(loadStamps) // #stamps - load from the phone once, updated after Get
+  const [stamps, setStamps] = useState(loadStamps) // #stamps - load from the phone once, updated after Get / new stamp
   // always at least 1 page, a new one starts when the last is full
   const pageCount = Math.max(1, Math.ceil(stamps.length / STAMPS_PER_PAGE))
   const [page, setPage] = useState(0) // which page we're on (0 = first)
-  const [sheet, setSheet] = useState(null) // null | 'transfer' | 'share' // which qr popup is open
+  const [sheet, setSheet] = useState(null) // null | 'transfer' | 'stamp' // which popup is open
   const closeSheet = () => setSheet(null)
 
   const first = page * STAMPS_PER_PAGE // index of the first stamp on this page
@@ -101,29 +101,19 @@ export default function Passport() {
         </svg>
         Move stamps
       </button>
-      {/* #passport qr code - share the app button */}
-      <button type="button" className="passport__action passport__action--secondary" onClick={() => setSheet('share')}>
+      {/* #get new stamp - scan the truck's qr to collect today's stamp */}
+      <button type="button" className="passport__action passport__action--secondary" onClick={() => setSheet('stamp')}>
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor"
           strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="6" y="2" width="12" height="20" rx="2" /><path d="M11 18h2" />
+          <circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" />
         </svg>
-        Share the app
+        Get new stamp
       </button>
 
       {/* #move stamps - send (show qr) or get (scan qr) */}
       {sheet === 'transfer' && <MoveStamps stamps={stamps} onImported={setStamps} onClose={closeSheet} />}
-      {/* #passport qr code - qr that goes to the install page */}
-      {sheet === 'share' && (
-        <QrSheet
-          title="Share the app"
-          url={`${window.location.origin}${window.location.pathname}#/install`}
-          alt="QR code linking to the app's install page"
-          onClose={closeSheet}
-        >
-          Have a friend scan this with their phone camera. It opens a page that helps them add the app to
-          their home screen.
-        </QrSheet>
-      )}
+      {/* #get new stamp - camera (or typed code) for the truck's stamp qr */}
+      {sheet === 'stamp' && <GetStamp onAdded={setStamps} onClose={closeSheet} />}
     </section>
   )
 }

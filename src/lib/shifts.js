@@ -222,3 +222,12 @@ export async function closeShift(shiftId) {
     await refreshShift()
   }
 }
+
+// #get new stamp - owners only: the open shift's stamp code, for the qr customers scan.
+// customers can't read this column, so this fails for them
+export async function fetchStampCode(shiftId) {
+  if (!supabase) throw new Error('Supabase is not set up')
+  const { data, error } = await supabase.from('shifts').select('stamp_code').eq('id', shiftId).single()
+  if (error) throw error
+  return data.stamp_code
+}
