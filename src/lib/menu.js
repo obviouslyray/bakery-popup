@@ -3,7 +3,7 @@ import { supabase } from './supabase.js'
 import { preparePhoto } from './image.js'
 
 // columns we read from menu_items
-const COLUMNS = 'id, name, description, price, category, ingredients, allergens, photo_path, on_today, sold_out, sort_order, section'
+const COLUMNS = 'id, name, description, price, category, ingredients, allergens, photo_path, on_today, sold_out, sort_order, section, is_special' // #menu specials - is_special = starred
 
 // #menu visibility - sections inside the beverages folder, in order.
 // a drink with no section stays in the database but customers don't see it

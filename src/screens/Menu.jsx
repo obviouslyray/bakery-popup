@@ -1,7 +1,6 @@
 // #menu section - menu tab
 import { useCallback, useEffect, useState } from 'react'
 import MenuItemEditor from '../components/MenuItemEditor.jsx'
-import TodaysSpecial from '../components/TodaysSpecial.jsx'
 import { useAuth } from '../lib/auth.jsx'
 import {
   BEVERAGE_SECTIONS, deleteMenuItem, fetchMenu, formatPrice, menuPhotoUrl, saveOrder, updateMenuItem, watchMenu,
@@ -26,6 +25,14 @@ const Arrow = ({ up }) => (
   </svg>
 )
 
+// #menu specials - star icon. filled = special, outline = not
+const Star = ({ filled, size = 18 }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" fill={filled ? 'currentColor' : 'none'}
+    stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+    <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />
+  </svg>
+)
+
 // owner buttons under each item (sold out, on today, move, edit)
 function OwnerControls({ item, isFirst, isLast, busy, onToggle, onEdit, onMove }) {
   return (
@@ -39,6 +46,13 @@ function OwnerControls({ item, isFirst, isLast, busy, onToggle, onEdit, onMove }
       <button type="button" className="menu-owner__toggle" aria-pressed={item.on_today} disabled={busy}
         onClick={() => onToggle(item, { on_today: !item.on_today })}>
         On today
+      </button>
+      {/* #menu specials - star = today's special. any number of items can be starred */}
+      <button type="button" className={`menu-owner__icon menu-owner__star${item.is_special ? ' is-on' : ''}`}
+        aria-pressed={item.is_special} disabled={busy}
+        aria-label={item.is_special ? `Remove ${item.name} from today's specials` : `Make ${item.name} a special today`}
+        onClick={() => onToggle(item, { is_special: !item.is_special })}>
+        <Star filled={item.is_special} />
       </button>
       {/* pushes the arrows + edit to the right */}
       <span className="menu-owner__spacer" />
@@ -78,7 +92,14 @@ function MenuItem({ item, owner }) {
         {photo && <img className="menu-item__photo" src={photo} alt="" width="64" height="64" loading="lazy" />}
         <div className="menu-item__body">
           <div className="menu-item__top">
-            <h3 className="menu-item__name">{item.name}</h3>
+            <h3 className="menu-item__name">
+              {/* #menu specials - gold star in front of starred items */}
+              {item.is_special && (
+                <span className="menu-item__star" title="Today's special"><Star filled size={15} /></span>
+              )}
+              {item.name}
+              {item.is_special && <span className="menu-item__sr-only"> (today's special)</span>}
+            </h3>
             {/* add ons get a + in front */}
             <span className="menu-item__price">{isAddOn(item) ? '+' : ''}{formatPrice(item.price)}</span>
           </div>
@@ -196,6 +217,13 @@ export default function Menu() {
 
   const folderItems = state.items.filter((item) => item.category === folder) // items in the open folder
 
+  // #menu specials - starred items customers can actually see (on today, and drinks need a section),
+  // bakery first then drinks. same list in both tabs
+  const customerSees = (item) =>
+    item.on_today && (item.category !== 'coffee' || BEVERAGE_SECTIONS.some((s) => s.key === item.section))
+  const specials = SECTIONS.flatMap(({ category }) =>
+    state.items.filter((item) => item.category === category && item.is_special && customerSees(item)))
+
   // builds the list of items
   const itemList = (items) => (
     <ul className="menu__list">
@@ -238,9 +266,6 @@ export default function Menu() {
     <section className="menu">
       <h1>Menu</h1>
 
-      {/* #daily special - "Today's special" line, owners can edit it */}
-      <TodaysSpecial />
-
       {/* error from saving/deleting */}
       {error && <p className="menu__error" role="alert">{error}</p>}
 
@@ -263,6 +288,15 @@ export default function Menu() {
         {/* key={folder} makes it redo the fade in animation when you switch folders */}
         <div key={folder} id="folder-panel" className="folders__panel" role="tabpanel"
           aria-labelledby={`folder-tab-${folder}`}>
+          {/* #menu specials - "Today's specials" strip under the tabs. hidden when nothing is starred */}
+          {state.status === 'ready' && specials.length > 0 && (
+            <div className="menu-specials">
+              <p className="menu-specials__label"><Star filled size={14} /> Today&apos;s specials</p>
+              <ul className="menu-specials__list">
+                {specials.map((item) => <li key={item.id}>{item.name}</li>)}
+              </ul>
+            </div>
+          )}
           {state.status === 'loading' && <p className="placeholder">Loading the menu...</p>}
           {state.status === 'error' && (
             <p className="placeholder">The menu is not available right now. Please try again soon.</p>
