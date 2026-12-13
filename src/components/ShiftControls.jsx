@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import {
   addShiftPhoto, closeShift, DEFAULT_CLOSE, DEFAULT_OPEN, fetchStampCode, formatClock, formatShiftTime,
-  getPhoneLocation, openShift, refreshShift, shiftPhotoUrl, useOpenShift,
+  getPhoneLocation, openShift, refreshShift, saveShiftLocation, shiftPhotoUrl, useOpenShift,
 } from '../lib/shifts.js'
 import { fetchTodaySpot } from '../lib/schedule.js'
 import { stampLink } from '../lib/qr.js'
@@ -109,7 +109,7 @@ function OpenTruckSheet({ onClose, openedMeanwhile }) {
               {location.state === 'finding' ? 'Finding your location...' : 'Use my location'}
             </button>
           )}
-          {location.state === 'failed' && <p className="shift-sheet__hint">{location.message}</p>}
+          {location.state === 'failed' && <p className="shift-sheet__hint">{location.message} You can still open without it.</p>}
         </div>
 
         {error && <p className="shift-sheet__error" role="alert">{error}</p>}
@@ -158,6 +158,47 @@ function ShiftPhoto({ shift }) {
       </label>
       {error && <p className="shift-controls__error" role="alert">{error}</p>}
     </div>
+  )
+}
+
+// #shift location - once open, owners can add the gps spot if they skipped it, or update it
+// if it was off or the truck moved. customers' get directions button uses it
+function ShiftLocation({ shift }) {
+  const [step, setStep] = useState('idle') // idle/finding/saving
+  const [accuracy, setAccuracy] = useState(null) // meters, shown after it saves
+  const [error, setError] = useState(null)
+  const hasLocation = shift.lat != null && shift.lng != null
+
+  const save = async () => {
+    setError(null)
+    setAccuracy(null)
+    try {
+      setStep('finding')
+      const location = await getPhoneLocation()
+      setStep('saving')
+      await saveShiftLocation(shift.id, location)
+      setAccuracy(location.accuracy)
+    } catch (err) {
+      setError(err.message)
+    }
+    setStep('idle')
+  }
+
+  const label = hasLocation ? 'Update location' : 'Add location'
+  return (
+    <>
+      <button type="button" className="shift-controls__button shift-controls__button--plain" onClick={save}
+        disabled={step !== 'idle'}>
+        {step === 'finding' ? 'Finding your location...' : step === 'saving' ? 'Saving...' : label}
+      </button>
+      {accuracy != null && (
+        <p className="shift-sheet__ok" role="status">Location saved (within about {accuracy} m).</p>
+      )}
+      {!hasLocation && step === 'idle' && !error && (
+        <p className="shift-sheet__hint">No location yet, so customers can't get directions.</p>
+      )}
+      {error && <p className="shift-controls__error" role="alert">{error}</p>}
+    </>
   )
 }
 
@@ -253,6 +294,8 @@ export default function ShiftControls() {
         </p>
         {/* #shift photo - add the photo now that they're set up */}
         <ShiftPhoto shift={shift} />
+        {/* #shift location - add or fix the gps spot */}
+        <ShiftLocation shift={shift} />
         {/* #get new stamp - qr customers scan for today's stamp */}
         <StampCode shift={shift} />
         {error && <p className="shift-controls__error" role="alert">{error}</p>}

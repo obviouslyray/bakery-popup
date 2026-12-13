@@ -118,8 +118,8 @@ export function getPhoneLocation() {
       }),
       // blocked vs just couldn't find it
       (err) => reject(new Error(err.code === err.PERMISSION_DENIED
-        ? 'Location is blocked for this app. You can still open without it.'
-        : 'Could not get a location fix. Try again, or open without it.')),
+        ? 'Location is blocked for this app. Allow it in your phone settings, then try again.'
+        : 'Could not get a location fix. Try again.')),
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }, // 15 sec max, no old cached spot
     )
   })
@@ -202,6 +202,23 @@ export async function addShiftPhoto(shift, file) {
       throw new Error(error ? 'Could not save the photo. Check your connection, or sign in again.' : 'The truck was already closed.')
     }
     if (shift.photo_path) await removeShiftPhoto(shift.photo_path) // replaced, delete the old one
+  } finally {
+    await refreshShift()
+  }
+}
+
+// #shift location - add or update the gps spot once the truck is open. get directions uses it.
+// doesn't send another notification
+export async function saveShiftLocation(shiftId, location) {
+  try {
+    const { data, error } = await supabase
+      .from('shifts')
+      .update({ lat: location.lat, lng: location.lng })
+      .eq('id', shiftId)
+      .eq('is_open', true) // only while it's still open
+      .select('id')
+    if (error) throw new Error('Could not save the location. Check your connection, or sign in again.')
+    if (data.length === 0) throw new Error('The truck was already closed.') // nothing updated
   } finally {
     await refreshShift()
   }
