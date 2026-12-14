@@ -5,7 +5,6 @@ import TabBar from './components/TabBar.jsx'
 import OwnerBar from './components/OwnerBar.jsx'
 import Home from './screens/Home.jsx'
 import Calendar from './screens/Calendar.jsx'
-import Location from './screens/Location.jsx'
 import MenuGate from './screens/MenuGate.jsx'
 import Passport from './screens/Passport.jsx'
 import Import from './screens/Import.jsx'
@@ -14,8 +13,7 @@ import Owner from './screens/Owner.jsx'
 import Install from './screens/Install.jsx'
 
 // #tab bar - pages that get the bottom tabs. /owner and /install don't
-// (location has no tab button but still shows the bar)
-const TAB_ROUTES = ['/', '/calendar', '/menu', '/passport', '/location']
+const TAB_ROUTES = ['/', '/calendar', '/menu', '/passport']
 
 export default function App() {
   const { pathname } = useLocation() // current page
@@ -30,7 +28,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/calendar" element={<Calendar />} />
-          <Route path="/location" element={<Location />} />
+          {/* there used to be a location page, today's card on the calendar has all of it now */}
+          <Route path="/location" element={<Navigate to="/calendar" replace />} />
           {/* #menu closed - MenuGate shows the closed message to customers, otherwise the menu */}
           <Route path="/menu" element={<MenuGate />} />
           <Route path="/passport" element={<Passport />} />
