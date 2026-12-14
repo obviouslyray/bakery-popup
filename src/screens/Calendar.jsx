@@ -2,11 +2,12 @@
 import { useState } from 'react'
 import DayCard from '../components/DayCard.jsx'
 import DayEditor from '../components/DayEditor.jsx'
+import MonthArtist from '../components/MonthArtist.jsx'
 import MonthCalendar from '../components/MonthCalendar.jsx'
 import { useAuth } from '../lib/auth.jsx'
 import { useCustomerMonth, useOwnerMonth } from '../lib/schedule.js'
 import { useStampArt } from '../lib/stampArt.js'
-import { addDays, denverDate, monthLabel, monthOf, shiftMonth } from '../lib/scheduleDays.js'
+import { addDays, denverDate, monthLabel, monthOf, monthRange, shiftMonth } from '../lib/scheduleDays.js'
 import { DEFAULT_CLOSE, formatClock, useOpenShift } from '../lib/shifts.js'
 import './Calendar.css'
 
@@ -48,6 +49,7 @@ function CustomerMonth({ today, shift }) {
     <>
       {shift && <OpenBar shift={shift} onOpen={() => setSelected(today)} />}
       <h1 className="cal__title">{monthLabel(month)}</h1>
+      <MonthArtist date={today} /> {/* #month artist */}
       {status === 'loading' && <p className="placeholder">Loading the calendar...</p>}
       {status === 'error' && <p className="placeholder">The calendar is not available right now. Please try again soon.</p>}
       {status === 'ready' && (
@@ -89,10 +91,12 @@ function OwnerMonth({ today }) {
         ))}
       </div>
       <h1 className="cal__title">{monthLabel(month)}</h1>
+      {/* #month artist - each month tab has its own */}
+      <MonthArtist date={monthRange(month).first} thisMonth={same(month, thisMonth)} owner />
       {status === 'error' && <p className="placeholder">Could not load this month. Check your connection.</p>}
       <MonthCalendar month={month} rows={status === 'ready' ? rows : []} today={today} owner stampArt={stampArt}
         selected={editing} onSelect={setEditing} />
-      <p className="cal__hint">Tap a day to set the city and spot, add a stamp, or mark it Closed.</p>
+      <p className="cal__hint">Tap a day to edit it or add a stamp.</p>
       {editing && (
         <DayEditor key={editing} date={editing} row={rows.find((r) => r.date === editing)}
           art={stampArt[editing]} onClose={() => setEditing(null)} />

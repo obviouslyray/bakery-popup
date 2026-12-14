@@ -1,5 +1,6 @@
 // #stamp art - popup that shows a hand-drawn stamp big, with the city, date and artist
 import { useEffect } from 'react'
+import { useMonthArtist } from '../lib/monthArtist.js'
 import { useStampArt } from '../lib/stampArt.js'
 import { formatStampDate } from '../lib/stamps.js'
 import './QrSheet.css'
@@ -7,6 +8,8 @@ import './StampSheet.css'
 
 export default function StampSheet({ stamp, onClose }) {
   const art = useStampArt()[stamp.date]
+  const monthArtist = useMonthArtist(stamp.date) // #month artist - credit when the stamp doesn't have its own
+  const artist = art?.artist || monthArtist?.name
 
   // escape closes it
   useEffect(() => {
@@ -24,7 +27,7 @@ export default function StampSheet({ stamp, onClose }) {
         <img className="stamp-art-big" src={art.image} alt={`${art.name} stamp`} crossOrigin="anonymous" width="560" height="560" />
         <p className="qr-sheet__text">
           {formatStampDate(stamp.date)}
-          {art.artist && <><br />Art by {art.artist}</>}
+          {artist && <><br />Art by {artist}</>}
         </p>
         {/* done button */}
         <button type="button" className="qr-sheet__close" onClick={onClose}>Done</button>
