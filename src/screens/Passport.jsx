@@ -2,6 +2,8 @@
 import { useState } from 'react'
 import GetStamp from '../components/GetStamp.jsx'
 import MoveStamps from '../components/MoveStamps.jsx'
+import StampSheet from '../components/StampSheet.jsx'
+import { stampArt } from '../lib/stampArt.js'
 import { formatStampDate, loadStamps, stampStyle } from '../lib/stamps.js'
 import './Passport.css'
 
@@ -31,6 +33,7 @@ export default function Passport() {
   const [page, setPage] = useState(0) // which page we're on (0 = first)
   const [sheet, setSheet] = useState(null) // null | 'transfer' | 'stamp' // which popup is open
   const closeSheet = () => setSheet(null)
+  const [bigStamp, setBigStamp] = useState(null) // #stamp art - the stamp they tapped to see big
 
   const first = page * STAMPS_PER_PAGE // index of the first stamp on this page
   const pageStamps = stamps.slice(first, first + STAMPS_PER_PAGE) // stamps on this page
@@ -55,15 +58,25 @@ export default function Passport() {
               {pageStamps.map((stamp, i) => {
                 const { ink, tilt } = stampStyle(first + i) // color + tilt
                 const [x, y] = STAMP_SPOTS[i] // where it goes on the page
+                const art = stampArt(stamp) // #stamp art - hand-drawn picture for that day, if there is one
                 // flip the x on odd pages
                 return (
-                  <li key={i} className="passport__spot"
+                  <li key={i} className={`passport__spot${art ? ' passport__spot--art' : ''}`}
                     style={{ left: `${page % 2 ? 100 - x : x}%`, top: `${y}%` }}>
-                    <div className={`stamp stamp--${ink}`} style={{ '--tilt': `${tilt}deg` }}>
-                      <span className="stamp__city">{stamp.city}</span>
-                      <span className="stamp__date">{formatStampDate(stamp.date)}</span>
-                      <span className="stamp__hours">6 &ndash; 11</span>
-                    </div>
+                    {art ? (
+                      // #stamp art - tap it to see it big
+                      <button type="button" className="stamp-art" style={{ '--tilt': `${tilt}deg` }}
+                        onClick={() => setBigStamp(stamp)}
+                        aria-label={`${art.name} stamp, ${stamp.city}, ${formatStampDate(stamp.date)}. See it bigger`}>
+                        <img src={art.image} alt="" />
+                      </button>
+                    ) : (
+                      <div className={`stamp stamp--${ink}`} style={{ '--tilt': `${tilt}deg` }}>
+                        <span className="stamp__city">{stamp.city}</span>
+                        <span className="stamp__date">{formatStampDate(stamp.date)}</span>
+                        <span className="stamp__hours">6 &ndash; 11</span>
+                      </div>
+                    )}
                   </li>
                 )
               })}
@@ -114,6 +127,8 @@ export default function Passport() {
       {sheet === 'transfer' && <MoveStamps stamps={stamps} onImported={setStamps} onClose={closeSheet} />}
       {/* #get new stamp - camera (or typed code) for the truck's stamp qr */}
       {sheet === 'stamp' && <GetStamp onAdded={setStamps} onClose={closeSheet} />}
+      {/* #stamp art - the tapped stamp, big */}
+      {bigStamp && <StampSheet stamp={bigStamp} onClose={() => setBigStamp(null)} />}
     </section>
   )
 }

@@ -4,9 +4,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import QrScanner from './QrScanner.jsx'
 import { stampCodeFrom } from '../lib/qr.js'
+import { stampArt } from '../lib/stampArt.js'
 import { addStamp, collectStamp, formatStampDate } from '../lib/stamps.js'
 import './QrSheet.css'
 import './MoveStamps.css'
+import './StampSheet.css'
 import './GetStamp.css'
 
 export default function GetStamp({ onAdded, onClose }) {
@@ -98,10 +100,12 @@ export default function GetStamp({ onAdded, onClose }) {
       error: ['Could not check the code', 'Check your internet connection and try again.'],
     }
     const [heading, message] = results[step.kind]
+    const art = step.kind === 'added' ? stampArt(step.stamp) : null // #stamp art - show off the drawing
     const canRetry = step.kind === 'invalid' || step.kind === 'error'
     body = (
       <div className="move__result" role="status">
         <p className="move__result-heading">{heading}</p>
+        {art && <img className="stamp-art-big" src={art.image} alt={`${art.name} stamp`} width="560" height="560" />}
         <p className="qr-sheet__text">{message}</p>
         {canRetry && <button type="button" className="move__retry" onClick={startOver}>Try again</button>}
       </div>

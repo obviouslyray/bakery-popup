@@ -137,6 +137,33 @@
   letter-spacing: 0.1em;
 }
 
+/* #stamp art - hand-drawn stamps are a bit bigger than the plain ones so you can see the drawing */
+.passport__spot--art {
+  width: 38%;
+  margin: -19% 0 0 -19%;
+}
+
+.stamp-art {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: rotate(var(--tilt, 0deg));
+  mix-blend-mode: multiply; /* looks like ink soaked into the paper */
+  cursor: pointer;
+}
+
+.stamp-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.stamp-art:focus-visible {
+  outline: 2px solid var(--color-accent);
+  border-radius: 50%;
+}
+
 /* page number + arrows at the bottom */
 .passport__footer {
   display: grid;
