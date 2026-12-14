@@ -5,6 +5,7 @@ const SIZE = 560 // finished stamp, in pixels
 const MAX_SIDE = 1400 // working copy of the photo
 const MAX_BYTES = 1000 * 1024 // a little under the 1 MB limit on the storage bucket
 
+// blank canvas to draw on, square unless you give it a height
 function makeCanvas(width, height = width) {
   const canvas = document.createElement('canvas')
   canvas.width = width
@@ -72,6 +73,7 @@ function fitSeeThrough(photo) {
 
 // the paper isn't one color, light makes one side darker. so we fit a smooth curve to the paper's color
 const curve = (x, y) => [1, x, y, x * x, x * y, y * y]
+// the curve's value at one spot = how bright the paper is there (one color channel)
 const valueAt = (c, f) => c.reduce((sum, v, i) => sum + v * f[i], 0)
 
 // least squares fit: the 6 numbers that make the curve match these points best (gaussian elimination)
@@ -99,6 +101,7 @@ function fitCurve(points, channel) {
   return m.map((row, i) => row[6] / row[i])
 }
 
+// is this pixel inside the stamp's circle?
 const inCircle = (x, y) => (x + 0.5 - SIZE / 2) ** 2 + (y + 0.5 - SIZE / 2) ** 2 <= (SIZE / 2) ** 2
 
 // finds the paper's color everywhere in the circle. null if we can't tell what's paper

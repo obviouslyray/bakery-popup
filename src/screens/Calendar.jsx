@@ -25,7 +25,6 @@ function OpenBar({ shift, onOpen }) {
   )
 }
 
-// #month calendar - customers: this month only (plus the days that fill out the weeks), no switching months
 // #today box - "Today | Pueblo" (or Closed / Open now) under the grid
 function TodayBox({ row, shift, onOpen }) {
   let what = 'To be announced'
@@ -40,6 +39,7 @@ function TodayBox({ row, shift, onOpen }) {
   )
 }
 
+// #month calendar - customers: this month only (plus the days that fill out the weeks), no switching months
 function CustomerMonth({ today, shift }) {
   const { status, rows } = useCustomerMonth()
   const [selected, setSelected] = useState(null) // day that's blown up, if any
