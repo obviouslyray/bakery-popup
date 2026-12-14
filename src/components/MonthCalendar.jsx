@@ -15,7 +15,7 @@ function kindOf(row) {
   return row.city ? 'stop' : 'none'
 }
 
-export default function MonthCalendar({ month, rows, today, owner = false, until = null, selected, onSelect }) {
+export default function MonthCalendar({ month, rows, today, owner = false, until = null, stampArt = {}, selected, onSelect }) {
   const byDate = new Map((rows ?? []).map((row) => [row.date, row]))
   const weekEnd = addDays(today, 6) // last of the next 7 days
 
@@ -43,7 +43,9 @@ export default function MonthCalendar({ month, rows, today, owner = false, until
             if (hidden) return <span key={i} className={classes} role="gridcell">{cell.day}</span>
             return (
               <button key={i} type="button" className={classes} role="gridcell" onClick={() => onSelect(cell.date)}
-                aria-pressed={cell.date === selected} aria-label={longDate(cell.date)}>
+                aria-pressed={cell.date === selected} aria-label={`${longDate(cell.date)}${stampArt[cell.date] ? ', has a stamp' : ''}`}>
+                {/* #stamp art - owners: gold dot = this day has its own stamp */}
+                {stampArt[cell.date] && <span className="month__stamp" aria-hidden="true" />}
                 {cell.day}
                 {/* small city name under the date (or "Closed"). long names get cut off, tapping shows it all */}
                 {kind !== 'none' && (
@@ -57,7 +59,7 @@ export default function MonthCalendar({ month, rows, today, owner = false, until
         </div>
       ))}
       {/* owners: what the dotted underline means */}
-      {owner && <p className="month__legend"><span className="month__city month__city--no-spot">City</span> = spot not set yet</p>}
+      {owner && <p className="month__legend"><span className="month__city month__city--no-spot">City</span> = spot not set yet, <span className="month__stamp month__stamp--legend" /> = has a stamp</p>}
     </div>
   )
 }

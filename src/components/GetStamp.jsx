@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import QrScanner from './QrScanner.jsx'
 import { stampCodeFrom } from '../lib/qr.js'
-import { stampArt } from '../lib/stampArt.js'
+import { refreshStampArt, useStampArt } from '../lib/stampArt.js'
 import { addStamp, collectStamp, formatStampDate } from '../lib/stamps.js'
 import './QrSheet.css'
 import './MoveStamps.css'
@@ -12,6 +12,7 @@ import './StampSheet.css'
 import './GetStamp.css'
 
 export default function GetStamp({ onAdded, onClose }) {
+  const stampArt = useStampArt() // #stamp art - drawings by date
   const [step, setStep] = useState({ kind: 'scan' }) // scan | checking | added | already | notsaved | invalid | error
   const [badCode, setBadCode] = useState(false) // camera saw a qr that isn't a truck stamp code
   const [typing, setTyping] = useState(false) // showing the "type the code" box instead of the camera
@@ -31,6 +32,8 @@ export default function GetStamp({ onAdded, onClose }) {
     try {
       const stamp = await collectStamp(code)
       if (!stamp) return setStep({ kind: 'invalid' }) // wrong code or the truck is closed
+      // #stamp art - make sure we have today's drawing before showing it (3 sec max if the signal is bad)
+      await Promise.race([refreshStampArt(), new Promise((resolve) => setTimeout(resolve, 3000))])
       const { merged, added, saved } = addStamp(stamp)
       if (saved && added) onAdded(merged) // passport shows it right away
       setStep({ kind: !saved ? 'notsaved' : added ? 'added' : 'already', stamp })
@@ -100,12 +103,13 @@ export default function GetStamp({ onAdded, onClose }) {
       error: ['Could not check the code', 'Check your internet connection and try again.'],
     }
     const [heading, message] = results[step.kind]
-    const art = step.kind === 'added' ? stampArt(step.stamp) : null // #stamp art - show off the drawing
+    const art = step.kind === 'added' ? stampArt[step.stamp.date] : null // #stamp art - show off the drawing
     const canRetry = step.kind === 'invalid' || step.kind === 'error'
     body = (
       <div className="move__result" role="status">
         <p className="move__result-heading">{heading}</p>
-        {art && <img className="stamp-art-big" src={art.image} alt={`${art.name} stamp`} width="560" height="560" />}
+        {art && <img className="stamp-art-big" src={art.image} alt={`${art.name} stamp`} crossOrigin="anonymous"
+          onError={(e) => { e.currentTarget.hidden = true }} width="560" height="560" />}
         <p className="qr-sheet__text">{message}</p>
         {canRetry && <button type="button" className="move__retry" onClick={startOver}>Try again</button>}
       </div>

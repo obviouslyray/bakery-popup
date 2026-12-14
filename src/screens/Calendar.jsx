@@ -5,6 +5,7 @@ import DayEditor from '../components/DayEditor.jsx'
 import MonthCalendar from '../components/MonthCalendar.jsx'
 import { useAuth } from '../lib/auth.jsx'
 import { useCustomerMonth, useOwnerMonth } from '../lib/schedule.js'
+import { useStampArt } from '../lib/stampArt.js'
 import { addDays, denverDate, monthLabel, monthOf, shiftMonth } from '../lib/scheduleDays.js'
 import { DEFAULT_CLOSE, formatClock, useOpenShift } from '../lib/shifts.js'
 import './Calendar.css'
@@ -72,6 +73,7 @@ function OwnerMonth({ today }) {
   const [month, setMonth] = useState(thisMonth)
   const [editing, setEditing] = useState(null) // date being edited
   const { status, rows } = useOwnerMonth(month)
+  const stampArt = useStampArt() // #stamp art - which days have a drawing
   // tabs: last month, this month, and the next 4
   const tabs = Array.from({ length: 6 }, (_, i) => shiftMonth(thisMonth, i - 1))
   const same = (a, b) => a.year === b.year && a.month === b.month
@@ -88,11 +90,12 @@ function OwnerMonth({ today }) {
       </div>
       <h1 className="cal__title">{monthLabel(month)}</h1>
       {status === 'error' && <p className="placeholder">Could not load this month. Check your connection.</p>}
-      <MonthCalendar month={month} rows={status === 'ready' ? rows : []} today={today} owner
+      <MonthCalendar month={month} rows={status === 'ready' ? rows : []} today={today} owner stampArt={stampArt}
         selected={editing} onSelect={setEditing} />
-      <p className="cal__hint">Tap a day to set the city and spot, or mark it Closed.</p>
+      <p className="cal__hint">Tap a day to set the city and spot, add a stamp, or mark it Closed.</p>
       {editing && (
-        <DayEditor key={editing} date={editing} row={rows.find((r) => r.date === editing)} onClose={() => setEditing(null)} />
+        <DayEditor key={editing} date={editing} row={rows.find((r) => r.date === editing)}
+          art={stampArt[editing]} onClose={() => setEditing(null)} />
       )}
     </>
   )

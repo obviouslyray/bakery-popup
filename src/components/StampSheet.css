@@ -7,3 +7,5 @@
   border-radius: 12px;
   background: #f4ecd8;
 }
+
+.stamp-art-big[hidden] { display: none; }

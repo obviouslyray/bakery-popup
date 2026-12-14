@@ -2,6 +2,8 @@
 // vite-plugin-pwa builds it and swaps self.__WB_MANIFEST for the list of files to save
 import { cleanupOutdatedCaches, precacheAndRoute, createHandlerBoundToURL } from 'workbox-precaching'
 import { NavigationRoute, registerRoute } from 'workbox-routing'
+import { CacheFirst } from 'workbox-strategies'
+import { ExpirationPlugin } from 'workbox-expiration'
 import { clientsClaim } from 'workbox-core'
 
 // #app updates - new version takes over right away instead of waiting
@@ -13,6 +15,13 @@ precacheAndRoute(self.__WB_MANIFEST) // save all the app files on the phone
 
 // any page load gets index.html, so the app still opens with no internet
 registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')))
+
+// #stamp art - keep the stamp pictures owners upload, so the passport works offline.
+// every picture has its own file name, so a saved one never goes out of date
+registerRoute(
+  ({ url }) => url.pathname.includes('/storage/v1/object/public/stamp-art/'),
+  new CacheFirst({ cacheName: 'stamp-art', plugins: [new ExpirationPlugin({ maxEntries: 100 })] }),
+)
 
 // TODO: save the truck photos from supabase too, something like
 // registerRoute(

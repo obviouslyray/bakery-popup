@@ -3,7 +3,7 @@ import { useState } from 'react'
 import GetStamp from '../components/GetStamp.jsx'
 import MoveStamps from '../components/MoveStamps.jsx'
 import StampSheet from '../components/StampSheet.jsx'
-import { stampArt } from '../lib/stampArt.js'
+import { useStampArt } from '../lib/stampArt.js'
 import { formatStampDate, loadStamps, stampStyle } from '../lib/stamps.js'
 import './Passport.css'
 
@@ -12,9 +12,9 @@ const STAMPS_PER_PAGE = 10 // 10 stamps per page
 // #stamps - where each of the 10 stamps goes on a page (x%, y%). always the same spots,
 // and every other page is flipped so they don't all look the same
 const STAMP_SPOTS = [
-  [16, 12], [54, 12], [84, 13],
+  [16, 12], [50, 12], [84, 13],
   [27, 37], [72, 41],
-  [15, 62], [46, 66], [84, 60],
+  [15, 62], [49, 66], [84, 60],
   [31, 87], [73, 85],
 ]
 
@@ -33,6 +33,8 @@ export default function Passport() {
   const [page, setPage] = useState(0) // which page we're on (0 = first)
   const [sheet, setSheet] = useState(null) // null | 'transfer' | 'stamp' // which popup is open
   const closeSheet = () => setSheet(null)
+  const stampArt = useStampArt() // #stamp art - drawings by date
+  const [broken, setBroken] = useState([]) // #stamp art - pictures that wouldn't load (no internet), those use the plain stamp
   const [bigStamp, setBigStamp] = useState(null) // #stamp art - the stamp they tapped to see big
 
   const first = page * STAMPS_PER_PAGE // index of the first stamp on this page
@@ -58,7 +60,8 @@ export default function Passport() {
               {pageStamps.map((stamp, i) => {
                 const { ink, tilt } = stampStyle(first + i) // color + tilt
                 const [x, y] = STAMP_SPOTS[i] // where it goes on the page
-                const art = stampArt(stamp) // #stamp art - hand-drawn picture for that day, if there is one
+                const saved = stampArt[stamp.date] // #stamp art - hand-drawn picture for that day, if there is one
+                const art = saved && !broken.includes(saved.image) ? saved : null
                 // flip the x on odd pages
                 return (
                   <li key={i} className={`passport__spot${art ? ' passport__spot--art' : ''}`}
@@ -68,7 +71,8 @@ export default function Passport() {
                       <button type="button" className="stamp-art" style={{ '--tilt': `${tilt}deg` }}
                         onClick={() => setBigStamp(stamp)}
                         aria-label={`${art.name} stamp, ${stamp.city}, ${formatStampDate(stamp.date)}. See it bigger`}>
-                        <img src={art.image} alt="" />
+                        <img src={art.image} alt="" crossOrigin="anonymous"
+                          onError={() => setBroken((list) => [...list, art.image])} />
                       </button>
                     ) : (
                       <div className={`stamp stamp--${ink}`} style={{ '--tilt': `${tilt}deg` }}>

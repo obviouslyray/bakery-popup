@@ -22,8 +22,22 @@
   color: var(--color-muted);
 }
 
+/* #stamp art - gold dot in the corner of days with their own stamp (owners only) */
+.month__stamp {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.month__stamp--legend { position: static; display: inline-block; }
+
 /* each day: number on top, little marker under it */
 .month__cell {
+  position: relative;
   display: grid;
   justify-items: center;
   align-content: start;

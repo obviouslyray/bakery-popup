@@ -80,6 +80,18 @@
   color: #b23a32;
 }
 
+/* #stamp art - add stamp button, with a little picture if there's one saved */
+.day-sheet__secondary.day-sheet__stamp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 14px;
+  padding-block: 4px;
+}
+
 /* save is twice as wide as cancel */
 .day-sheet__actions {
   display: grid;
