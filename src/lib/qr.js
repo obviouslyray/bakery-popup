@@ -35,10 +35,12 @@ export function stampLink(code) {
 }
 
 // #get new stamp - pulls the truck's stamp code out of a scanned qr (the stamp link) or typed text.
-// codes are 8 letters/numbers. null if it doesn't look like one
+// codes are 8 letters/numbers. null if it doesn't look like one.
+// real codes only use 0-9 and A-F, so an O is always a misread zero, and an I or L is a one
 export function stampCodeFrom(text) {
   if (typeof text !== 'string') return null
   const query = text.split('#')[1]?.split('?')[1]
   const code = (query ? new URLSearchParams(query).get('c') : text)?.trim().toUpperCase()
+    .replaceAll('O', '0').replace(/[IL]/g, '1')
   return code && /^[A-Z0-9]{8}$/.test(code) ? code : null
 }

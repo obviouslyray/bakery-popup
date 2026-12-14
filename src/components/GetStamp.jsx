@@ -1,5 +1,5 @@
 // #get new stamp - popup on the passport for collecting a stamp at the truck.
-// scan the truck's qr inside the app (or type the code under it). supabase checks the code
+// type the code posted at the truck, or scan the truck's qr inside the app. supabase checks the code
 // belongs to the shift that's open right now, then the stamp gets saved on this phone
 import { useCallback, useEffect, useState } from 'react'
 import QrScanner from './QrScanner.jsx'
@@ -15,7 +15,6 @@ export default function GetStamp({ onAdded, onClose }) {
   const stampArt = useStampArt() // #stamp art - drawings by date
   const [step, setStep] = useState({ kind: 'scan' }) // scan | checking | added | already | notsaved | invalid | error
   const [badCode, setBadCode] = useState(false) // camera saw a qr that isn't a truck stamp code
-  const [typing, setTyping] = useState(false) // showing the "type the code" box instead of the camera
   const [typed, setTyped] = useState('')
   const [typedError, setTypedError] = useState(null)
 
@@ -53,16 +52,16 @@ export default function GetStamp({ onAdded, onClose }) {
     return true
   }, [redeem])
 
-  // #get new stamp - "type the code instead" box
+  // #get new stamp - code box
   const onSubmitTyped = (e) => {
     e.preventDefault()
     const code = stampCodeFrom(typed)
-    if (!code) return setTypedError('Codes are 8 letters and numbers, like K7Q2M9XA.')
+    if (!code) return setTypedError('The code is 8 letters and numbers. Check the one at the truck.')
     setTypedError(null)
     redeem(code)
   }
 
-  // back to the camera after a bad code
+  // back to the code box + camera after a bad code
   const startOver = () => {
     setBadCode(false)
     setStep({ kind: 'scan' })
@@ -70,24 +69,24 @@ export default function GetStamp({ onAdded, onClose }) {
 
   let body
   if (step.kind === 'scan') {
-    body = typing ? (
-      <form className="get-stamp__form" onSubmit={onSubmitTyped} noValidate>
-        <label className="get-stamp__label" htmlFor="stamp-code">Code under the truck&apos;s QR</label>
-        <input id="stamp-code" className="get-stamp__input" value={typed} maxLength={8} autoFocus
-          autoCapitalize="characters" autoComplete="off" spellCheck={false} placeholder="K7Q2M9XA"
-          onChange={(e) => setTyped(e.target.value)} />
-        {typedError && <p className="get-stamp__error" role="alert">{typedError}</p>}
-        <button type="submit" className="move__retry">Get stamp</button>
-        <button type="button" className="get-stamp__switch" onClick={() => setTyping(false)}>Use the camera</button>
-      </form>
-    ) : (
+    body = (
       <>
-        <QrScanner onCode={handleCode} hint={badCode
-          ? 'That is not a stamp code. Scan the one the truck is showing.'
-          : 'Point the camera at the QR code at the truck.'} />
-        <button type="button" className="get-stamp__switch" onClick={() => setTyping(true)}>
-          Type the code instead
-        </button>
+        {/* #get new stamp - box for the code posted at the truck. no autofocus so the keyboard doesn't cover the camera */}
+        <form className="get-stamp__form" onSubmit={onSubmitTyped} noValidate>
+          <label className="get-stamp__label" htmlFor="stamp-code">Enter the code posted at the truck</label>
+          <input id="stamp-code" className="get-stamp__input" value={typed} maxLength={8}
+            autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go"
+            onChange={(e) => { setTyped(e.target.value); setTypedError(null) }} />
+          <button type="submit" className="get-stamp__submit">Get stamp</button>
+          {typedError && <p className="get-stamp__error" role="alert">{typedError}</p>}
+        </form>
+        {/* or scan it */}
+        <p className="get-stamp__or">or scan the QR code</p>
+        <div className="get-stamp__camera">
+          <QrScanner onCode={handleCode} hint={badCode
+            ? 'That is not a stamp code. Scan the one the truck is showing.'
+            : 'Point the camera at the QR code at the truck.'} />
+        </div>
       </>
     )
   } else if (step.kind === 'checking') {
